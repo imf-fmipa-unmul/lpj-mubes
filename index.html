@@ -710,7 +710,12 @@ function lampSheet(l){
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
   const kr=revOf(l.id);
   let isi;
-  if(l.jenis==="gambar"){
+  if(l.mode==="docs"&&l.jenis!=="gambar"){     // ditempel apa adanya dari file: tampilkan teks tabelnya
+    const tb=l.tabel||[];
+    isi=`<p class="cap" style="font-style:italic;font-size:13px">Ditempel apa adanya dari file ${esc(l.file||"")}. Format asli (warna, foto) lihat di Google Doc.</p>`+(tb.length?`<div class="tw"><table class="lmp">${tb.map((r,i)=>i===0?`<tr>${r.map(v=>`<th>${esc(v)}</th>`).join("")}</tr>`:`<tr ${rvAttr("lamp:row:"+(i-1),"Baris "+i+(r[1]?": "+r[1]:""))}>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="kosong">Tabel tidak terbaca; lihat di Google Doc.</p>`);
+  }else if(l.jenis==="gambar"&&l.mode==="docs"){
+    isi=`<p class="kosong">Lampiran ini ditempel apa adanya dari file ${esc(l.file||"")}. Lihat gambarnya di Google Doc.</p>`;
+  }else if(l.jenis==="gambar"){
     isi=(l.gambar||[]).length?l.gambar.map((g,i)=>`<figure ${rvAttr("lamp:img:"+i,"Gambar "+(i+1),"gbr")}>${img(g,"Gambar "+(i+1))}</figure>`).join("")
       :`<p class="kosong">Belum diisi lewat form LPJ.</p>`;
   }else{
