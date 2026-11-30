@@ -96,6 +96,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;pad
 .lpjt td.l{width:31%}
 .lpjt td{overflow-wrap:anywhere}
 .just{text-align:justify}
+.sheet p.ind{text-indent:1.27cm}
+.lmp tr.bln th{background:#DCE6F5;color:#111;letter-spacing:.04em}
 .kosong{color:#8b8b8b;font-style:italic}
 .dok figure{margin:4px 0 12px;text-align:center}
 .dok figure:last-child{margin-bottom:2px}
@@ -276,7 +278,23 @@ body{background:radial-gradient(900px 600px at 8% -10%,var(--glow-c),transparent
 .pane{background:var(--glass);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);border:1px solid var(--glass-line);border-radius:16px;box-shadow:var(--shadow)}
 .bar{border-bottom-color:var(--glass-line);padding:10px 14px}
 .desk{background:color-mix(in srgb,var(--desk) 80%,transparent)}
-.sheet{border-radius:4px;box-shadow:0 2px 14px rgba(10,20,40,.18)}
+.sheet{border-radius:4px;box-shadow:0 2px 14px rgba(10,20,40,.18);position:relative}
+/* tanda revisi: stabilo & spidol */
+mark.stb{background:color-mix(in srgb,var(--c) 26%,#fff59d 30%);color:inherit;border-bottom:2px solid var(--c);border-radius:2px;padding:0 1px;cursor:pointer}
+mark.stb.baru{background:color-mix(in srgb,var(--c) 30%,#fff59d 40%);outline:2px dashed var(--c);outline-offset:1px}
+mark.stb.ok{background:color-mix(in srgb,var(--c) 10%,transparent);border-bottom-style:dotted}
+svg.coret{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+svg.coret.aktif{pointer-events:auto;cursor:crosshair;touch-action:none;background:rgba(255,240,120,.06);outline:2px dashed var(--orange);outline-offset:4px}
+svg.coret polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.stbBtn{position:fixed;z-index:40;transform:translate(-50%,8px);font:700 13px var(--f);border:0;border-radius:999px;padding:8px 14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;animation:masukPil .2s var(--ease)}
+.spBar{position:fixed;z-index:45;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);background:var(--glass-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-line);border-radius:14px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:13px;color:var(--ink)}
+.spBar b{display:flex;align-items:center;gap:6px}
+.spBar b i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.spBar button{font:700 13px var(--f);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}
+.spBar button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.spb{flex:none;font:700 12px var(--f);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.spb:hover{border-color:var(--orange)}
+body.rvtutup .spb{display:none}
 .masuk{animation:masuk .5s var(--ease) both}
 .masuk + .masuk{animation-delay:.05s}
 @keyframes masuk{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
@@ -436,6 +454,8 @@ body{background:radial-gradient(900px 600px at 8% -10%,var(--glow-c),transparent
   <p class="pwh">Halaman ini terbuka lagi otomatis setelah perbaikan selesai.</p>
   <div class="pwb"><button type="button" class="tb pri" id="pwCoba">Coba lagi</button><button type="button" class="tb" id="pwAdm">Kelola web</button></div></div>
 </div>
+<button type="button" class="stbBtn" id="stbBtn" hidden>🖍 Stabilo + catatan</button>
+<div class="spBar" id="spBar" hidden role="toolbar" aria-label="Mode spidol"><b id="spInfo"><i></i>Mode spidol: gambar di halaman</b><button type="button" id="spUndo">Urungkan</button><button type="button" id="spBatal">Batal</button><button type="button" class="pri" id="spOk">Selesai &amp; tulis catatan</button></div>
 <div class="adm" id="adm" hidden role="dialog" aria-modal="true" aria-label="Kelola web"><div class="admp" id="admP"></div></div>
 <div class="dim" id="dim" hidden></div>
 <div class="wrap"><div class="switch" id="switch">
@@ -445,11 +465,11 @@ body{background:radial-gradient(900px 600px at 8% -10%,var(--glow-c),transparent
 
 <main class="wrap" id="main" data-show="lpj">
   <section class="pane lpj">
-    <div class="bar"><div class="nm"><span class="tag">LPJ</span><span class="ttl" id="lpjT"></span></div><div class="kn"><div class="zm" data-zp="lpj" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div><a class="open" id="lpjO" target="_blank" rel="noopener">Buka Google Doc ↗</a></div></div>
+    <div class="bar"><div class="nm"><span class="tag">LPJ</span><span class="ttl" id="lpjT"></span></div><div class="kn"><button type="button" class="spb" data-spidol="lpj" title="Coret / lingkari langsung di halaman, lalu tulis catatan">✏️ Spidol</button><div class="zm" data-zp="lpj" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div><a class="open" id="lpjO" target="_blank" rel="noopener">Buka Google Doc ↗</a></div></div>
     <div class="desk" id="lpjD"></div>
   </section>
   <section class="pane lamp">
-    <div class="bar"><div class="nm"><span class="tag">SPJ</span><span class="ttl" id="lampT"></span></div><div class="kn"><div class="zm" data-zp="lamp" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div><a class="open" id="lampO" target="_blank" rel="noopener">Buka Google Doc ↗</a></div></div>
+    <div class="bar"><div class="nm"><span class="tag">SPJ</span><span class="ttl" id="lampT"></span></div><div class="kn"><button type="button" class="spb" data-spidol="lamp" title="Coret / lingkari langsung di halaman, lalu tulis catatan">✏️ Spidol</button><div class="zm" data-zp="lamp" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div><a class="open" id="lampO" target="_blank" rel="noopener">Buka Google Doc ↗</a></div></div>
     <div class="desk" id="lampD"></div>
   </section>
 </main>
@@ -494,6 +514,43 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const rp=n=>{n=Number(String(n??"").replace(/[^\d-]/g,""))||0;return (n<0?"-":"")+"Rp"+String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,".")+",00"};
 const para=(s,cls="")=>String(s||"").split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>`<p class="${cls}">${esc(t)}</p>`).join("");
 
+/* ---------- teks bergaya & kas per bulan (sama di form, server, dan web) ----------
+   Isian evaluasi disimpan dengan penanda **tebal** dan __miring__; tiap baris = satu paragraf. */
+function potongGaya(s){
+  const out = [], re = /\*\*|__/g; let b = false, i = false, last = 0, m;
+  s = String(s == null ? "" : s);
+  while((m = re.exec(s))){ const t = s.slice(last, m.index); if(t) out.push({t: t, b: b, i: i}); if(m[0] === "**") b = !b; else i = !i; last = re.lastIndex; }
+  const r = s.slice(last); if(r) out.push({t: r, b: b, i: i});
+  return out;
+}
+const NAMA_BULAN_ = ["JANUARI","FEBRUARI","MARET","APRIL","MEI","JUNI","JULI","AGUSTUS","SEPTEMBER","OKTOBER","NOVEMBER","DESEMBER"];
+function bulanDari_(w){
+  const s = String(w == null ? "" : w).trim(); let m, b, y;
+  if((m = s.match(/^\d{1,2}\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{2,4})$/))){ b = +m[1]; y = +m[2]; }
+  else if((m = s.match(/^(\d{4})-(\d{1,2})-\d{1,2}$/))){ y = +m[1]; b = +m[2]; }
+  else return null;
+  if(y < 100) y += 2000;
+  return b >= 1 && b <= 12 ? {k: y * 100 + b, b: b, y: y} : null;
+}
+/** Kelompokkan baris kas turunan per bulan (urutan bulan = urutan kemunculan). */
+function kelompokBulan(baris){
+  const ang = v => Number(String(v == null ? "" : v).replace(/,\d{1,2}$/, "").replace(/[^\d-]/g, "")) || 0;
+  const grup = [], per = {}; let kini = null, ada = false;
+  (baris || []).forEach((r, i) => {
+    const bl = bulanDari_(r && r.waktu);
+    if(bl){ kini = bl; ada = true; }
+    const k = kini ? kini.k : 0;
+    if(!per[k]){ per[k] = {k: k, b: kini && kini.b, y: kini && kini.y, idx: [], masuk: 0, keluar: 0}; grup.push(per[k]); }
+    per[k].idx.push(i); per[k].masuk += ang(r && r.masuk); per[k].keluar += ang(r && r.keluar);
+  });
+  const tahun = {}; grup.forEach(g => { if(g.y) tahun[g.y] = 1; });
+  const banyakTahun = Object.keys(tahun).length > 1;
+  grup.forEach(g => { g.judul = g.b ? NAMA_BULAN_[g.b - 1] + (banyakTahun ? " " + g.y : "") : "TANPA TANGGAL"; });
+  return {ada: ada, grup: grup};
+}
+
+const kayaHtml=s=>potongGaya(s).map(x=>{let h=esc(x.t);if(x.i)h=`<i>${h}</i>`;if(x.b)h=`<b>${h}</b>`;return h}).join("");
+const paraKaya=s=>String(s||"").split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>`<p class="ind">${kayaHtml(t)}</p>`).join("");
 /* jabatan di data form → id jabatan di web */
 function roleId(j){
   j=j.toLowerCase();
@@ -602,7 +659,7 @@ function lpjSheet(p){
   const rows=p.isi.map(([lab,vals],i)=>row("isi:"+i,lab,`<td class="l">${esc(lab)}</td><td class="just">${vals.map(v=>`<p>${esc(v)}</p>`).join("")}</td>`)).join("");
   const ev=p.ev||{};
   const kosong=`<span class="kosong">Belum diisi</span>`;
-  const evRow=(k,lab,s)=>row("ev:"+k,lab,`<td class="l">${lab}</td><td class="just">${para(s)||kosong}</td>`);
+  const evRow=(k,lab,s)=>row("ev:"+k,lab,`<td class="l">${lab}</td><td class="just">${paraKaya(s)||kosong}</td>`);
   const dok=(p.dok||[]).length?`<div class="dok">${p.dok.map((f,i)=>`<figure>${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:""}${img(f.img,f.cap||"Dokumentasi "+(i+1))}</figure>`).join("")}</div>`:kosong;
   return `<article class="sheet"><p class="sub">${esc(p.subbab)} ${esc(p.jabatan)}</p><table class="lpjt">
     ${row("judul","Judul proker",`<th colspan="2">${esc(p.judul)}</th>`)}${rows}
@@ -643,6 +700,8 @@ function drawPanes(keep){
   if(!keep){L.scrollTop=0;R.scrollTop=0}
   try{drawPanes2(L,R)}finally{if(keep){L.scrollTop=sl;R.scrollTop=sr}}
   if(!keep)[L,R].forEach(d=>{const c=d.firstElementChild;if(c){c.classList.remove("masuk");void c.offsetWidth;c.classList.add("masuk")}});
+  document.body.classList.toggle("rvtutup",!revBuka());
+  pasangTanda();
 }
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB", kol=l.kolom||[], b=l.baris||[];
@@ -661,6 +720,17 @@ function lampSheet(l){
     const nCol=1+kol.length+(kas?1:0);
     const rows=b.length?b.map((x,i)=>`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${i+1}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}${kas?`<td class="c">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`:""}</tr>`).join("")
       :`<tr><td colspan="${nCol}" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
+    let isiB=rows;
+    const kb=l.jenis==="kasB"&&b.length?kelompokBulan(b):null;
+    if(kb&&kb.ada){            // dikelompokkan per bulan: judul bulan, transaksi, TOTAL, saldo berjalan
+      let no=0,saldo=0;
+      isiB=kb.grup.map(g=>{
+        saldo+=g.masuk-g.keluar;
+        return `<tr class="bln"><th colspan="${nCol}">${esc(g.judul)}</th></tr>`+g.idx.map(i=>{const x=b[i];no++;
+          return `<tr ${rvAttr("lamp:row:"+i,"Baris "+no+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${no}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}<td class="c">${x.img?img(x.img,"Bukti "+no):""}</td></tr>`}).join("")
+          +`<tr><th colspan="2">TOTAL</th><th colspan="2">${rp(g.masuk)}</th><th colspan="2">${rp(g.keluar)}</th><th>${rp(g.masuk-g.keluar)}</th></tr><tr><th colspan="6">${esc(l.judul)}</th><th>${rp(saldo)}</th></tr>`;
+      }).join("");
+    }
     let tot="";
     if(kas&&b.length){
       const n=v=>Number(String(v??"").replace(/[^\d-]/g,""))||0;
@@ -670,7 +740,7 @@ function lampSheet(l){
         :`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(m)}</b></td><td></td><td class="r"><b>${rp(k)}</b></td><td colspan="2"></td></tr>
           <tr ${rvAttr("lamp:saldo","Baris Saldo Akhir")}><td colspan="2"><b>Saldo Akhir</b></td><td colspan="5"><b>${rp(m-k)}</b></td></tr>`;
     }
-    isi=`<div class="tw"><table class="lmp">${th}${rows}${tot}</table></div>`;
+    isi=`<div class="tw"><table class="lmp">${th}${isiB}${tot}</table></div>`;
   }
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div>${isi}
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
@@ -736,16 +806,158 @@ function zoom(k,arah,nilai){
   Z[k]=z; d.style.setProperty("--z",z);
   document.querySelector(`.zm[data-zp="${k}"] .zv`).textContent=Math.round(z*100)+"%";
   d.scrollLeft=cx*z-d.clientWidth/2; d.scrollTop=cy*z-d.clientHeight/2;
+  gambarCoret();
 }
 ["lpj","lamp"].forEach(k=>$(k==="lpj"?"lpjD":"lampD").addEventListener("wheel",e=>{
   if(!e.ctrlKey)return; e.preventDefault(); zoom(k,0,Z[k]*Math.exp(-e.deltaY*.0025));
 },{passive:false}));
+/* ================= Tanda revisi: stabilo teks & coretan spidol =================
+   Stabilo: kutipan teks + urutan kemunculannya di bagian (data-k) → diwarnai ulang setiap halaman digambar.
+   Spidol: titik-titik relatif terhadap kotak bagian (0–1), jadi tetap di tempatnya walau layar/zoom berbeda. */
+let TANDA=null, SPIDOL=null;
+const SVGNS="http://www.w3.org/2000/svg";
+const namaSaya=()=>{let n=$("rvNama").value.trim();if(!n)try{n=localStorage.getItem("lpj-perevisi")||""}catch(e){}return n};
+const pendek=(t,n=60)=>{t=String(t).replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1)+"…":t};
+const cariK=(k,dlm)=>[...(dlm||document).querySelectorAll(".desk [data-k]")].find(e=>e.dataset.k===k)||null;
+function tandaHalaman(){
+  const rs=(DATA&&DATA.revisi||[]).filter(r=>r.tanda&&prog&&String(r.pid)===String(prog.id));
+  if(TANDA&&SEL)rs.push({id:"_baru",nama:namaSaya(),catatan:"(belum dikirim)",tanda:TANDA,baru:true});
+  return rs;
+}
+function stabilo(el,q,n,r){
+  if(!q)return;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), nodes=[]; let full="", t;
+  while((t=tw.nextNode())){nodes.push({t,a:full.length});full+=t.nodeValue}
+  let idx=-1;for(let i=0;i<=n;i++){const j=full.indexOf(q,idx+1);if(j<0)break;idx=j}
+  if(idx<0)return;
+  const end=idx+q.length;
+  nodes.forEach(({t,a})=>{
+    const b=a+t.nodeValue.length; if(b<=idx||a>=end)return;
+    let node=t; const s0=Math.max(idx,a)-a, e0=Math.min(end,b)-a;
+    if(e0<node.nodeValue.length)node.splitText(e0);
+    if(s0>0)node=node.splitText(s0);
+    if(!node.nodeValue.trim())return;
+    const m=document.createElement("mark"); m.className="stb"+(r.selesai?" ok":"")+(r.baru?" baru":"");
+    m.style.setProperty("--c",warna(r.nama)); m.title=`${r.nama}: ${r.catatan}`;
+    node.parentNode.insertBefore(m,node); m.appendChild(node);
+  });
+}
+function pasangTanda(){
+  document.querySelectorAll(".desk .sheet").forEach(sh=>{
+    sh.querySelectorAll("mark.stb").forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});
+    sh.querySelectorAll("svg.coret:not(.aktif)").forEach(v=>v.remove());
+  });
+  const rs=tandaHalaman(); if(!rs.length)return;
+  rs.filter(r=>r.tanda.jenis==="stabilo").forEach(r=>{const el=cariK(r.tanda.k);if(el)stabilo(el,r.tanda.q,r.tanda.n||0,r)});
+  gambarCoret(rs.filter(r=>r.tanda.jenis==="spidol"));
+}
+function gambarCoret(rs){
+  if(!rs)rs=tandaHalaman().filter(r=>r.tanda.jenis==="spidol");
+  document.querySelectorAll(".desk .sheet").forEach(sh=>{
+    sh.querySelectorAll("svg.coret:not(.aktif)").forEach(v=>v.remove());
+    const sr=sh.getBoundingClientRect(); if(!sr.width||!sr.height)return;
+    let svg=null;
+    rs.forEach(r=>{
+      const el=r.tanda.k==="coret:halaman"?sh:cariK(r.tanda.k,sh); if(!el||!sh.contains(el))return;
+      const ar=el.getBoundingClientRect();
+      const ax=(ar.left-sr.left)/sr.width, ay=(ar.top-sr.top)/sr.height, aw=ar.width/sr.width, ah=ar.height/sr.height;
+      if(!svg){svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("class","coret");svg.setAttribute("viewBox","0 0 1 1");svg.setAttribute("preserveAspectRatio","none");sh.appendChild(svg)}
+      (r.tanda.g||[]).forEach(g=>{
+        const pl=document.createElementNS(SVGNS,"polyline"), pts=[];
+        for(let i=0;i+1<g.length;i+=2)pts.push((ax+g[i]*aw).toFixed(4)+","+(ay+g[i+1]*ah).toFixed(4));
+        pl.setAttribute("points",pts.join(" "));pl.setAttribute("stroke",warna(r.nama));pl.setAttribute("stroke-width","3");
+        pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("opacity",r.selesai?".3":r.baru?".95":".85");
+        if(r.baru)pl.setAttribute("stroke-dasharray","6 4");
+        svg.appendChild(pl);
+      });
+    });
+  });
+}
+let ukurT=null;window.addEventListener("resize",()=>{clearTimeout(ukurT);ukurT=setTimeout(()=>gambarCoret(),150)});
+
+/* --- stabilo: blok teks lalu tekan tombol --- */
+let PILIH=null;
+function cekPilihan(){
+  const b=$("stbBtn");
+  if(!DATA||!prog||!revBuka()||SPIDOL){b.hidden=true;return}
+  const sl=getSelection();
+  if(!sl||!sl.rangeCount||sl.isCollapsed){b.hidden=true;return}
+  const rg=sl.getRangeAt(0), q=rg.toString();
+  const elDari=n=>(n.nodeType===3?n.parentElement:n), a=elDari(rg.startContainer).closest(".desk [data-k]"), z=elDari(rg.endContainer).closest(".desk [data-k]");
+  if(!a||a!==z||q.trim().length<2){b.hidden=true;return}
+  const pre=document.createRange(); pre.selectNodeContents(a); pre.setEnd(rg.startContainer,rg.startOffset);
+  const sebelum=pre.toString(); let n=0,i=-1; while((i=sebelum.indexOf(q,i+1))>=0)n++;
+  PILIH={k:a.dataset.k,label:a.dataset.l||"",q:q.slice(0,400),n};
+  const rr=rg.getBoundingClientRect();
+  b.style.left=Math.min(innerWidth-90,Math.max(90,rr.left+rr.width/2))+"px"; b.style.top=Math.min(innerHeight-50,rr.bottom)+"px"; b.hidden=false;
+}
+document.addEventListener("mouseup",()=>setTimeout(cekPilihan,10));
+document.addEventListener("touchend",()=>setTimeout(cekPilihan,250));
+document.addEventListener("selectionchange",()=>{const sl=getSelection();if(!sl||sl.isCollapsed)$("stbBtn").hidden=true});
+$("stbBtn").addEventListener("mousedown",e=>e.preventDefault());
+$("stbBtn").onclick=()=>{
+  if(!PILIH)return;
+  const p=PILIH; PILIH=null; $("stbBtn").hidden=true; getSelection().removeAllRanges();
+  TANDA={jenis:"stabilo",k:p.k,q:p.q,n:p.n};
+  bukaRevisi(p.k,`Stabilo: “${pendek(p.q)}”${p.label?" · "+p.label:""}`);
+};
+
+/* --- spidol: gambar bebas di atas halaman --- */
+function mulaiSpidol(k){
+  if(!revBuka()||!prog)return;
+  if(SPIDOL)batalSpidol();
+  if(SEL)tutupRevisi();
+  const sh=$(k==="lpj"?"lpjD":"lampD").querySelector(".sheet"); if(!sh)return;
+  const svg=document.createElementNS(SVGNS,"svg");
+  svg.setAttribute("class","coret aktif");svg.setAttribute("viewBox","0 0 1 1");svg.setAttribute("preserveAspectRatio","none");
+  sh.appendChild(svg);
+  SPIDOL={sh,svg,garis:[],c:warna(namaSaya())};
+  $("spInfo").style.setProperty("--c",SPIDOL.c); $("spBar").hidden=false; $("stbBtn").hidden=true;
+  let kini=null;
+  const titik=e=>{const r=sh.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  svg.addEventListener("pointerdown",e=>{
+    e.preventDefault(); svg.setPointerCapture(e.pointerId);
+    const [x,y]=titik(e); kini={p:[x,y],pl:document.createElementNS(SVGNS,"polyline")};
+    kini.pl.setAttribute("stroke",SPIDOL.c);kini.pl.setAttribute("stroke-width","3");kini.pl.setAttribute("vector-effect","non-scaling-stroke");
+    kini.pl.setAttribute("points",x+","+y); svg.appendChild(kini.pl);
+  });
+  svg.addEventListener("pointermove",e=>{
+    if(!kini)return; const [x,y]=titik(e), n=kini.p.length;
+    if(Math.hypot(x-kini.p[n-2],(y-kini.p[n-1])*.6)<.003||n>=1200)return;
+    kini.p.push(x,y); kini.pl.setAttribute("points",kini.pl.getAttribute("points")+" "+x+","+y);
+  });
+  const akhir=()=>{if(kini){if(kini.p.length>=4)SPIDOL.garis.push(kini);else kini.pl.remove();kini=null}};
+  svg.addEventListener("pointerup",akhir); svg.addEventListener("pointercancel",akhir);
+}
+function batalSpidol(){if(!SPIDOL)return;SPIDOL.svg.remove();SPIDOL=null;$("spBar").hidden=true}
+$("spBatal").onclick=batalSpidol;
+$("spUndo").onclick=()=>{if(SPIDOL&&SPIDOL.garis.length)SPIDOL.garis.pop().pl.remove()};
+$("spOk").onclick=()=>{
+  if(!SPIDOL)return;
+  if(!SPIDOL.garis.length){batalSpidol();return}
+  const {sh,svg,garis}=SPIDOL, sr=sh.getBoundingClientRect();
+  // bagian tabel yang paling dekat dengan pusat coretan dipakai sebagai patokan posisi
+  let x0=1,y0=1,x1=0,y1=0; garis.forEach(g=>{for(let i=0;i<g.p.length;i+=2){x0=Math.min(x0,g.p[i]);x1=Math.max(x1,g.p[i]);y0=Math.min(y0,g.p[i+1]);y1=Math.max(y1,g.p[i+1])}});
+  svg.style.display="none";
+  const cx=sr.left+(x0+x1)/2*sr.width, cy=sr.top+(y0+y1)/2*sr.height;
+  const di=document.elementFromPoint(cx,cy); let el=di&&di.closest("[data-k]");
+  if(!el||!sh.contains(el))el=null;
+  const ar=el?el.getBoundingClientRect():sr;
+  const g=garis.map(gs=>{const out=[];for(let i=0;i<gs.p.length;i+=2){const px=sr.left+gs.p[i]*sr.width, py=sr.top+gs.p[i+1]*sr.height;
+    out.push(Math.round((px-ar.left)/ar.width*1000)/1000,Math.round((py-ar.top)/ar.height*1000)/1000)}return out});
+  const k=el?el.dataset.k:"coret:halaman", label=el?(el.dataset.l||""):"Halaman";
+  batalSpidol();
+  TANDA={jenis:"spidol",k,g};
+  bukaRevisi(k,"Coretan spidol"+(label?" · "+label:""));
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SPIDOL)batalSpidol()});
+
 function redraw(){drawInfo();drawRoles();drawPanes(true);if(SEL)isiLama()}
 
 /* ----- kotak revisi ----- */
 function bukaRevisi(k,label){
   if(!prog)return;
-  SEL={pid:prog.id,k,label};
+  SEL={pid:prog.id,k,label,tanda:TANDA};
   $("rvLabel").textContent=label; $("rvProg").textContent=`${prog.subbab} · ${prog.judul}`;
   $("rvMsg").textContent="Warna perevisi diberikan otomatis."; $("rvMsg").className="";
   let nm="";try{nm=localStorage.getItem("lpj-perevisi")||""}catch(e){}
@@ -755,7 +967,7 @@ function bukaRevisi(k,label){
   ($("rvNama").value?$("rvTeks"):$("rvNama")).focus({preventScroll:true});
 }
 function isiLama(){const rs=SEL?revOf(SEL.pid,SEL.k):[];$("rvLama").innerHTML=rs.map(r=>noteHtml(r)).join("");$("rvLama").hidden=!rs.length}
-function tutupRevisi(){SEL=null;$("rvbox").hidden=true;drawPanes(true)}
+function tutupRevisi(){SEL=null;TANDA=null;$("rvbox").hidden=true;drawPanes(true)}
 function dotNama(){$("rvDot").style.setProperty("--c",warna($("rvNama").value))}
 async function kirimRevisi(){
   const nama=$("rvNama").value.trim(), catatan=$("rvTeks").value.trim(), m=$("rvMsg"), b=$("rvKirim");
@@ -763,7 +975,8 @@ async function kirimRevisi(){
   if(!catatan){m.textContent="Tulis catatan revisinya dulu.";m.className="err";$("rvTeks").focus();return}
   b.disabled=true;b.textContent="Mengirim…";m.textContent="";m.className="";
   try{
-    const d=await jsonp({aksi:"revisi",pid:SEL.pid,bagian:SEL.k,label:SEL.label,nama,catatan});
+    const d=await jsonp(Object.assign({aksi:"revisi",pid:SEL.pid,bagian:SEL.k,label:SEL.label,nama,catatan},SEL.tanda?{tanda:JSON.stringify(SEL.tanda)}:{}));
+    if(SEL.tanda){SEL.tanda=null;TANDA=null}
     DATA.revisi=d.revisi;if(d.id&&d.kunci)kunciSet(d.id,d.kunci);try{localStorage.setItem("lpj-perevisi",nama)}catch(e){}
     $("rvTeks").value="";m.textContent="Revisi terkirim.";redraw();dotNama();
   }catch(err){m.textContent="Gagal mengirim: "+err.message;m.className="err"}
@@ -781,12 +994,15 @@ document.addEventListener("click",e=>{
   if(rd){hapusRevisi(rd.dataset.rdel,rd);return}
   const zb=e.target.closest(".zm button");
   if(zb){zoom(zb.closest(".zm").dataset.zp,+zb.dataset.zm);return}
+  const sp=e.target.closest("button[data-spidol]");
+  if(sp){mulaiSpidol(sp.dataset.spidol);return}
   const r=e.target.closest(".desk .rv");
-  if(r)bukaRevisi(r.dataset.k,r.dataset.l);
+  const sl=getSelection();
+  if(r&&(!sl||sl.isCollapsed||!r.contains(sl.anchorNode)))bukaRevisi(r.dataset.k,r.dataset.l);
 });
 $("rvX").onclick=tutupRevisi;
 $("rvKirim").onclick=kirimRevisi;
-$("rvNama").addEventListener("input",dotNama);
+$("rvNama").addEventListener("input",()=>{dotNama();if(TANDA)pasangTanda()});
 $("rvTeks").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))kirimRevisi()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("adm").hidden)admTutup();else if($("side").classList.contains("on"))tutupMenu();else if(SEL)tutupRevisi()});
 
