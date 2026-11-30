@@ -297,6 +297,15 @@ body{background:radial-gradient(900px 600px at 8% -10%,var(--glow-c),transparent
 .rvbox{background:var(--glass-2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-color:var(--glass-line);animation:masuk .35s var(--ease)}
 .umum{animation:masuk .5s var(--ease)}
 
+/* ----- mode perbaikan ----- */
+.pw{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:pudar .3s}
+.pwk{width:min(440px,100%);background:var(--glass-2);border:1px solid var(--glass-line);border-radius:20px;box-shadow:var(--shadow);padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;animation:masuk .4s var(--ease)}
+.pwk h2{margin:0;font-size:20px;color:var(--ink)}
+.pwk p{margin:0;color:var(--muted);font-size:14px;line-height:1.55;white-space:pre-wrap}
+.pwi{font-size:40px;line-height:1}
+.pwb{display:flex;gap:8px;margin-top:6px}
+.pwb .tb{font:700 13px var(--f);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 16px;cursor:pointer}
+.pwb .tb.pri{background:var(--orange);border-color:var(--orange);color:#fff}
 /* ----- Kelola web (admin) ----- */
 .adm{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(30,50,90,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pudar .25s}
 .admp{width:min(1080px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--glass-2);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid var(--glass-line);border-radius:20px;box-shadow:0 30px 90px rgba(29,78,216,.22);color:var(--ink);animation:masuk .4s var(--ease)}
@@ -422,6 +431,11 @@ body{background:radial-gradient(900px 600px at 8% -10%,var(--glow-c),transparent
   <h5>Lembaga, jabatan &amp; proker</h5><nav class="orgs" id="orgs" aria-label="Pilih lembaga, jabatan, dan proker"></nav>
   <div class="sfoot"><button type="button" class="admb" id="admBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Kelola web</button></div>
 </aside>
+<div class="pw" id="perbaikanW" hidden role="status">
+  <div class="pwk"><div class="pwi" aria-hidden="true">🛠️</div><h2>Web LPJ sedang dalam perbaikan</h2><p id="pwPesan"></p>
+  <p class="pwh">Halaman ini terbuka lagi otomatis setelah perbaikan selesai.</p>
+  <div class="pwb"><button type="button" class="tb pri" id="pwCoba">Coba lagi</button><button type="button" class="tb" id="pwAdm">Kelola web</button></div></div>
+</div>
 <div class="adm" id="adm" hidden role="dialog" aria-modal="true" aria-label="Kelola web"><div class="admp" id="admP"></div></div>
 <div class="dim" id="dim" hidden></div>
 <div class="wrap"><div class="switch" id="switch">
@@ -780,6 +794,8 @@ function muat(){
   const live=$("live"); live.className="live"; $("liveT").textContent="Mengambil data dari Google Doc…";
   if(!DATA) drawPanes();
   jsonp({data:1}).then(d=>{
+    if(d.perbaikan){$("perbaikanW").hidden=false;$("pwPesan").textContent=d.pesan||"";live.className="live";$("liveT").textContent="Sedang perbaikan";live.title="Web sedang dalam perbaikan";tutupMenu();if(SEL)tutupRevisi();return}
+    $("perbaikanW").hidden=true;
     const awal=!DATA; DATA=d; DOC=d.doc||"#";
     const um=String(SET().pengumuman||"").trim(); $("umumW").hidden=!um; $("umum").textContent=um;
     if(!revBuka()&&SEL){SEL=null;$("rvbox").hidden=true} live.className="live ok"; $("liveT").textContent="Langsung dari Google Doc · "+d.dimuat; live.title="Data langsung dari Google Doc · dimuat "+d.dimuat;
@@ -882,7 +898,12 @@ function admWeb(){
   const grup=LEMS.map(l=>`<div class="agrp"><h4>${l}</h4><div class="achk">${d.proker.filter(p=>p.lem===l).map(p=>`<label><input type="checkbox" data-tampil="${p.id}" ${sem.has(String(p.id))?"":"checked"}> <span>${esc(p.subbab)} ${esc(p.judul)}</span></label>`).join("")}
     ${d.lampiran.filter(x=>x.lem===l).map(x=>`<label><input type="checkbox" data-tampil="L${x.kode}" ${sem.has("L"+x.kode)?"":"checked"}> <span>Lampiran ${esc(x.kode)} ${esc(x.judul)}</span></label>`).join("")}</div></div>`).join("");
   const nama=ORGS.flatMap(o=>o.roles.map(r=>`<label class="l">${esc(r.dept?"Kadep "+r.label:r.label)} ${o.abbr}<input type="text" data-anama="${o.id}-${r.id}" value="${esc((s.nama||{})[o.id+"-"+r.id]||"")}" placeholder="${esc(r.who)}" maxlength="80"></label>`)).join("");
-  return `<div class="asec"><label class="asw"><input type="checkbox" id="admRB" ${s.revisiBuka?"checked":""}> Revisi dibuka</label>
+  return `<div class="asec" style="border:1px solid color-mix(in srgb,var(--orange) 40%,transparent);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--orange) 6%,transparent)"><h4>🛠️ Mode perbaikan</h4>
+      <p class="nt2">Nyalakan sebelum web/form diperbarui. Isian yang sedang diketik pengurus tidak hilang; penyimpanan ditunda sampai mode dimatikan. Halaman terbuka lagi otomatis (dicek tiap menit).</p>
+      <label class="asw"><input type="checkbox" id="admPF" ${s.perbaikanForm?"checked":""}> Tutup form isian</label>
+      <label class="asw"><input type="checkbox" id="admPW" ${s.perbaikanWeb?"checked":""}> Tutup web LPJ</label>
+      <label class="l">Pesan untuk pengguna (opsional)<textarea id="admPP" rows="2" maxlength="300" placeholder="Contoh: Sedang pembaruan, buka lagi pukul 21.00 WITA.">${esc(s.pesanPerbaikan||"")}</textarea></label></div>
+    <div class="asec"><label class="asw"><input type="checkbox" id="admRB" ${s.revisiBuka?"checked":""}> Revisi dibuka</label>
       <p class="nt2">Kalau dimatikan, revisi lama tetap tampil tetapi tidak bisa ditambah atau diubah dari web.</p></div>
     <div class="asec"><label class="l">Pengumuman di web<textarea id="admUm" rows="3" maxlength="600" placeholder="Contoh: Batas revisi LPJ tanggal 5 Desember 2026 pukul 23.59 WITA.">${esc(s.pengumuman)}</textarea></label>
       <p class="nt2">Kosongkan untuk menghilangkan pengumuman.</p></div>
@@ -905,6 +926,8 @@ function admPakaiRevisi(rev){
   if(DATA){const sem=new Set((AD.set&&AD.set.sembunyi||[]).map(String));DATA.revisi=rev.filter(r=>!sem.has(String(r.pid)));redraw()}
 }
 $("admBtn").onclick=admBuka;
+$("pwCoba").onclick=muat;$("pwAdm").onclick=admBuka;
+setInterval(()=>{if(!$("perbaikanW").hidden)muat()},60000);
 $("adm").addEventListener("click",e=>{
   if(e.target===$("adm"))return admTutup();
   const t=e.target.closest("button");if(!t)return;
@@ -921,7 +944,7 @@ $("adm").addEventListener("click",e=>{
     return jsonp({aksi:"adm_hapus",tok:AD.tok,id}).then(r=>{admPakaiRevisi(r.revisi);admRender()}).catch(e=>{admGagal(e);admRender()});
   }
   if(ax==="simpan"){
-    const kirim={revisiBuka:$("admRB").checked,pengumuman:$("admUm").value,
+    const kirim={revisiBuka:$("admRB").checked,pengumuman:$("admUm").value,perbaikanForm:$("admPF").checked,perbaikanWeb:$("admPW").checked,pesanPerbaikan:$("admPP").value,
       sembunyi:[...$("admP").querySelectorAll("[data-tampil]")].filter(c=>!c.checked).map(c=>c.dataset.tampil),
       nama:Object.fromEntries([...$("admP").querySelectorAll("[data-anama]")].map(i=>[i.dataset.anama,i.value.trim()]).filter(x=>x[1]))};
     const m=$("admWMsg");t.disabled=true;m.textContent="Menyimpan…";m.className="nt2";
