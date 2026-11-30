@@ -443,6 +443,7 @@ body.rvtutup .spb{display:none}
   </div>
 </header>
 
+<div class="wrap" id="admBanner" hidden><div class="umum" style="background:#FEF3C7;border-color:#FCD34D;color:#78350F"><b style="background:#D97706">Admin</b><span>Mode perbaikan aktif — pengunjung lain melihat layar perbaikan. Kamu melihat isi web karena masuk sebagai admin.</span></div></div>
 <div class="wrap" id="umumW" hidden><div class="umum"><b>Pengumuman</b><span id="umum"></span></div></div>
 <div class="wrap info" id="info"></div>
 <aside class="side" id="side" aria-label="Menu LPJ" tabindex="-1">
@@ -975,7 +976,7 @@ async function kirimRevisi(){
   if(!catatan){m.textContent="Tulis catatan revisinya dulu.";m.className="err";$("rvTeks").focus();return}
   b.disabled=true;b.textContent="Mengirim…";m.textContent="";m.className="";
   try{
-    const d=await jsonp(Object.assign({aksi:"revisi",pid:SEL.pid,bagian:SEL.k,label:SEL.label,nama,catatan},SEL.tanda?{tanda:JSON.stringify(SEL.tanda)}:{}));
+    const d=await jsonp(Object.assign({aksi:"revisi",pid:SEL.pid,bagian:SEL.k,label:SEL.label,nama,catatan},SEL.tanda?{tanda:JSON.stringify(SEL.tanda)}:{},AD.tok?{tok:AD.tok}:{}));
     if(SEL.tanda){SEL.tanda=null;TANDA=null}
     DATA.revisi=d.revisi;if(d.id&&d.kunci)kunciSet(d.id,d.kunci);try{localStorage.setItem("lpj-perevisi",nama)}catch(e){}
     $("rvTeks").value="";m.textContent="Revisi terkirim.";redraw();dotNama();
@@ -1009,9 +1010,11 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("adm").
 function muat(){
   const live=$("live"); live.className="live"; $("liveT").textContent="Mengambil data dari Google Doc…";
   if(!DATA) drawPanes();
-  jsonp({data:1}).then(d=>{
+  let tokA=null;try{tokA=sessionStorage.getItem("lpj-adm")}catch(e){}
+  jsonp(Object.assign({data:1},tokA?{tok:tokA}:{})).then(d=>{
     if(d.perbaikan){$("perbaikanW").hidden=false;$("pwPesan").textContent=d.pesan||"";live.className="live";$("liveT").textContent="Sedang perbaikan";live.title="Web sedang dalam perbaikan";tutupMenu();if(SEL)tutupRevisi();return}
     $("perbaikanW").hidden=true;
+    $("admBanner").hidden=!d.perbaikanAktif;
     const awal=!DATA; DATA=d; DOC=d.doc||"#";
     const um=String(SET().pengumuman||"").trim(); $("umumW").hidden=!um; $("umum").textContent=um;
     if(!revBuka()&&SEL){SEL=null;$("rvbox").hidden=true} live.className="live ok"; $("liveT").textContent="Langsung dari Google Doc · "+d.dimuat; live.title="Data langsung dari Google Doc · dimuat "+d.dimuat;
@@ -1063,7 +1066,7 @@ function admBuka(){
   admLoginView("");
 }
 function admTutup(){$("adm").hidden=true;$("admBtn").focus({preventScroll:true})}
-function admTerima(r){if(r.token)admSimpanTok(r.token);AD.set=r.setelan;AD.rev=r.revisi||[];AD.daftar=r.daftar;admRender()}
+function admTerima(r){const baru=!!r.token;if(r.token)admSimpanTok(r.token);AD.set=r.setelan;AD.rev=r.revisi||[];AD.daftar=r.daftar;admRender();if(baru&&!$("perbaikanW").hidden)muat()}
 function admLoginView(msg){
   $("admP").className="admp kecil";
   $("admP").innerHTML=`<div class="admh"><div><b>Kelola web</b><small>Khusus admin LPJ</small></div><button type="button" class="x" data-ax="tutup" aria-label="Tutup">✕</button></div>
@@ -1150,7 +1153,7 @@ $("adm").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   const ax=t.dataset.ax;
   if(ax==="tutup")return admTutup();
-  if(ax==="keluar"){admSimpanTok(null);AD.set=null;return admLoginView("")}
+  if(ax==="keluar"){admSimpanTok(null);AD.set=null;admLoginView("");if(!$("admBanner").hidden)muat();return}
   if(t.dataset.at){AD.tab=t.dataset.at;AD.yakin=null;AD.msg="";return admRender()}
   if(ax==="muat"){t.disabled=true;return jsonp({aksi:"adm_muat",tok:AD.tok}).then(admTerima).catch(e=>admGagal(e))}
   if(t.dataset.ast){t.disabled=true;return jsonp({aksi:"adm_status",tok:AD.tok,id:t.dataset.ast,selesai:t.dataset.v}).then(r=>{admPakaiRevisi(r.revisi);admRender()}).catch(e=>{admGagal(e);t.disabled=false})}
