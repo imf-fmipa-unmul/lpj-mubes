@@ -928,6 +928,7 @@ function admPakaiRevisi(rev){
 $("admBtn").onclick=admBuka;
 $("pwCoba").onclick=muat;$("pwAdm").onclick=admBuka;
 setInterval(()=>{if(!$("perbaikanW").hidden)muat()},60000);
+try{if(new URLSearchParams(location.search).has("kelola"))setTimeout(admBuka,300)}catch(e){}   // dari tombol Kelola web di form
 $("adm").addEventListener("click",e=>{
   if(e.target===$("adm"))return admTutup();
   const t=e.target.closest("button");if(!t)return;
