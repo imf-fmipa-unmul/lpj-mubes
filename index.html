@@ -813,7 +813,7 @@ function drawPanes2(L,R){
     R.innerHTML=keuSheet(prog);
   }else{
     $("lampT").textContent="Tidak ada lampiran keuangan";
-    R.innerHTML=!prog.selesai?mtEmpty("—","Belum diisi","Laporan keuangan proker ini akan muncul di sini setelah diisi lewat form LPJ.")
+    R.innerHTML=(!prog.selesai||prog.dana)?mtEmpty("—","Belum diisi","Laporan keuangan proker ini akan muncul di sini setelah diisi lewat form LPJ.")
       :mtEmpty("—","Tidak menggunakan dana","Proker ini dilaporkan tanpa penggunaan dana, jadi tidak ada lampiran keuangan.");
   }
 }
@@ -1307,6 +1307,8 @@ function admAman(){
       <div class="arow"><label class="l">PIN baru (6–12 angka)<input type="password" id="admP1" inputmode="numeric" maxlength="12" autocomplete="new-password"></label>
       <label class="l">Ulangi PIN baru<input type="password" id="admP2" inputmode="numeric" maxlength="12" autocomplete="new-password"></label>
       <button type="button" class="tb pri" data-ax="pin">Ganti PIN</button></div><p class="nt2" id="admPMsg"></p></div>
+    <div class="asec"><h4>Rapikan Google Doc</h4><p class="nt2">Menulis ulang semua evaluasi dan dokumentasi yang sudah tersimpan ke Google Doc dengan format terbaru (paragraf menjorok, tebal/miring, keterangan foto di bawah foto). Isi tidak berubah. Bisa makan waktu 1–3 menit.</p>
+      <div class="arow"><button type="button" class="tb pri" data-ax="tulisulang">Tulis ulang semua ke Google Doc</button></div><p class="nt2" id="admTMsg"></p></div>
     <div class="asec"><h4>Sandi form isian per lembaga</h4><p class="nt2">Sandi yang dipakai pengurus untuk masuk ke form isian. Setelah diganti, pengurus lembaga itu harus masuk lagi dengan sandi baru.</p>
       <div class="arow"><label class="l" style="flex:0 0 140px">Lembaga<select id="admSL">${LEMS.map(l=>`<option>${l}</option>`).join("")}</select></label>
       <label class="l">Sandi baru (6–40 karakter)<input type="text" id="admS1" maxlength="40" autocomplete="off"></label>
@@ -1349,6 +1351,11 @@ $("adm").addEventListener("click",e=>{
     if(a!==b){m.textContent="Kedua PIN tidak sama.";return}
     t.disabled=true;m.textContent="Menyimpan…";m.className="nt2";
     return jsonp({aksi:"adm_pin",tok:AD.tok,baru:a}).then(r=>{admSimpanTok(r.token);$("admP1").value=$("admP2").value="";m.textContent="PIN sudah diganti. Pakai PIN baru mulai sekarang.";t.disabled=false})
+      .catch(e=>{admGagal(e,m);t.disabled=false});
+  }
+  if(ax==="tulisulang"){
+    const m=$("admTMsg");t.disabled=true;m.className="nt2";m.textContent="Menulis ulang ke Google Doc… jangan tutup halaman (1–3 menit).";
+    return jsonp({aksi:"adm_tulisulang",tok:AD.tok},360000).then(r=>{m.textContent=`Selesai: ${r.jumlah} proker ditulis ulang dengan format terbaru.`+(r.gagal&&r.gagal.length?` Gagal: ${r.gagal.join(", ")}.`:"");t.disabled=false})
       .catch(e=>{admGagal(e,m);t.disabled=false});
   }
   if(ax==="sandi"){
