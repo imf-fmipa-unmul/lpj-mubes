@@ -299,6 +299,9 @@ svg.coret polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sw{display:flex;gap:5px;align-items:center}
 .sw button{width:22px!important;height:22px;min-width:0!important;padding:0!important;border-radius:50%!important;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line);background:var(--c)!important;cursor:pointer}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.swc{position:relative;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background:conic-gradient(#e03131,#fab005,#2f9e44,#1971c2,#9c36b5,#e03131);cursor:pointer;overflow:hidden;flex:none}
+.swc.on{background:var(--c);box-shadow:0 0 0 2px var(--ink)}
+.swc input{position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer;border:0;padding:0}
 .stbBtn{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px!important}
 .stbBtn #stbGo{border:0;background:transparent;color:inherit;font:700 13px var(--f);cursor:pointer;padding:2px 4px}
 .sheet.kalimat,.sheet.kalimat *{cursor:text}
@@ -477,7 +480,7 @@ body.rvtutup .spb{display:none}
   <div class="alat" id="spAlat">
     <button type="button" data-alat="pen" title="Spidol: coretan bebas">🖊<span>Spidol</span></button>
     <button type="button" data-alat="hl" title="Stabilo bebas: garis lebar transparan">🖍<span>Stabilo</span></button>
-    <button type="button" data-alat="kal" title="Seret di atas teks; otomatis melebar menjadi kalimat utuh">¶<span>Kalimat</span></button>
+    <button type="button" data-alat="kal" title="Seret di atas kata/kalimat yang ingin ditandai">¶<span>Teks</span></button>
     <button type="button" data-alat="line" title="Garis lurus / coret">／<span>Garis</span></button>
     <button type="button" data-alat="rect" title="Kotak">▭<span>Kotak</span></button>
     <button type="button" data-alat="ell" title="Lingkaran">◯<span>Lingkaran</span></button>
@@ -939,10 +942,14 @@ let WARNA=null;try{WARNA=localStorage.getItem("lpj-warna")}catch(e){}
 const warnaKini=()=>WARNA||(namaSaya()?warna(namaSaya()):WARNA_TANDA[0]);
 function gambarSwatch(){
   document.querySelectorAll("[data-sw],[data-swp]").forEach(b=>{
-    b.innerHTML=WARNA_TANDA.map(c=>`<button type="button" data-warna="${c}" style="--c:${c}" aria-pressed="${warnaKini().toLowerCase()===c.toLowerCase()}" title="Warna ${c}"></button>`).join("");
+    const kini=warnaKini().toLowerCase(), lain=!WARNA_TANDA.some(c=>c.toLowerCase()===kini);
+    b.innerHTML=WARNA_TANDA.map(c=>`<button type="button" data-warna="${c}" style="--c:${c}" aria-pressed="${kini===c.toLowerCase()}" title="Warna ${c}"></button>`).join("")
+      +`<label class="swc${lain?" on":""}" title="Pilih warna lain" style="--c:${lain?kini:"#ffffff"}"><input type="color" data-warna-lain value="${/^#[0-9a-f]{6}$/i.test(kini)?kini:"#e03131"}"></label>`;
   });
 }
 document.addEventListener("mousedown",e=>{if(e.target.closest("[data-warna]"))e.preventDefault()});
+const setWarna=c=>{WARNA=c;try{localStorage.setItem("lpj-warna",WARNA)}catch(_){}if(SPIDOL){SPIDOL.c=WARNA;SPIDOL.sh.style.setProperty("--kc",WARNA)}};
+document.addEventListener("input",e=>{const w=e.target.closest&&e.target.closest("[data-warna-lain]");if(!w)return;setWarna(w.value);const l=w.parentElement;l.style.setProperty("--c",w.value);l.classList.add("on");document.querySelectorAll("[data-warna]").forEach(b=>b.setAttribute("aria-pressed","false"))});
 document.addEventListener("click",e=>{
   const w=e.target.closest("[data-warna]"); if(!w)return;
   WARNA=w.dataset.warna;try{localStorage.setItem("lpj-warna",WARNA)}catch(_){}
@@ -978,7 +985,7 @@ $("stbGo").onclick=()=>{
 };
 
 /* --- mode tandai: spidol, stabilo bebas, kalimat otomatis, garis, kotak, lingkaran, panah --- */
-const INFO_ALAT={pen:"Spidol: gambar bebas di halaman.",hl:"Stabilo bebas: sapukan di atas teks.",kal:"Kalimat: seret (drag) di atas teks; saat dilepas, tanda melebar menjadi kalimat utuh.",
+const INFO_ALAT={pen:"Spidol: gambar bebas di halaman.",hl:"Stabilo bebas: sapukan di atas teks.",kal:"Teks: seret (drag) di atas kata/kalimat yang ingin ditandai.",
   line:"Garis: tarik untuk mencoret atau menggaris bawah.",rect:"Kotak: tarik dari sudut ke sudut.",ell:"Lingkaran: tarik untuk melingkari.",arrow:"Panah: tarik dari pangkal ke ujung."};
 function pilihAlat(a){
   if(!SPIDOL)return; SPIDOL.alat=a;
@@ -1001,8 +1008,10 @@ function kalimatDariPilihan(){
   const o1=pjg(rg.startContainer,rg.startOffset), o2=el.contains(rg.endContainer)?pjg(rg.endContainer,rg.endOffset):t.length;
   const batasA=bA===el?0:awalBlok(bA), batasZ=bZ===el?t.length:awalBlok(bZ)+bZ.textContent.length;
   const ujung=i=>/[.!?]/.test(t[i])&&(i+1>=t.length||/\s/.test(t[i+1]));
-  let a=batasA;for(let i=o1-1;i>=batasA;i--){if(ujung(i)){a=i+1;break}}
-  let z=batasZ;for(let i=Math.max(o1,o2-1);i<batasZ;i++){if(ujung(i)){z=i+1;break}}
+  let a=Math.max(batasA,o1), z=Math.min(batasZ,o2);   // sepanjang seretan, dilebarkan ke kata utuh
+  const huruf=ch=>/[0-9A-Za-zÀ-ÿ]/.test(ch||"");
+  while(a>batasA&&huruf(t[a-1])&&huruf(t[a]))a--;
+  while(z<batasZ&&huruf(t[z])&&huruf(t[z-1]))z++;
   while(a<z&&/\s/.test(t[a]))a++;
   while(z>a&&/\s/.test(t[z-1]))z--;
   const q=t.slice(a,z); if(q.trim().length<2)return null;
