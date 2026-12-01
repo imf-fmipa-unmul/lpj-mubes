@@ -96,12 +96,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;pad
 .lpjt td.l{width:31%}
 .lpjt td{overflow-wrap:anywhere}
 .just{text-align:justify}
+.sheet td,.sheet p{text-align:justify}
+.sheet td.c,.sheet .c{text-align:center}.sheet td.r,.sheet .r{text-align:right}
+.sheet .cap,.sheet .cap p,.sheet figure,.sheet .gbr{text-align:center}
 .sheet p.ind{text-indent:1.27cm}
 .lmp tr.bln th{background:#DCE6F5;color:#111;letter-spacing:.04em}
 .kosong{color:#8b8b8b;font-style:italic}
 .dok figure{margin:4px 0 12px;text-align:center}
 .dok figure:last-child{margin-bottom:2px}
-.dok figcaption{font-size:13.5px;text-transform:uppercase;margin-bottom:4px}
+.dok figcaption{font-size:13.5px;text-transform:uppercase;margin-top:4px;text-align:center}
 .dok img{display:inline-block;max-width:100%;max-height:300px;width:auto}
 .cap{text-align:center;margin-bottom:10px}
 .cap b{font-weight:700}
@@ -661,7 +664,7 @@ function lpjSheet(p){
   const ev=p.ev||{};
   const kosong=`<span class="kosong">Belum diisi</span>`;
   const evRow=(k,lab,s)=>row("ev:"+k,lab,`<td class="l">${lab}</td><td class="just">${paraKaya(s)||kosong}</td>`);
-  const dok=(p.dok||[]).length?`<div class="dok">${p.dok.map((f,i)=>`<figure>${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:""}${img(f.img,f.cap||"Dokumentasi "+(i+1))}</figure>`).join("")}</div>`:kosong;
+  const dok=(p.dok||[]).length?`<div class="dok">${p.dok.map((f,i)=>`<figure>${img(f.img,f.cap||"Dokumentasi "+(i+1))}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:""}</figure>`).join("")}</div>`:kosong;
   return `<article class="sheet"><p class="sub">${esc(p.subbab)} ${esc(p.jabatan)}</p><table class="lpjt">
     ${row("judul","Judul proker",`<th colspan="2">${esc(p.judul)}</th>`)}${rows}
     <tr><th colspan="2">EVALUASI</th></tr>
