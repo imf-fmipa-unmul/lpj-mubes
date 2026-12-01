@@ -301,7 +301,8 @@ svg.coret polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .stbBtn{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px!important}
 .stbBtn #stbGo{border:0;background:transparent;color:inherit;font:700 13px var(--f);cursor:pointer;padding:2px 4px}
-.sheet.kalimat,.sheet.kalimat *{cursor:pointer}
+.sheet.kalimat,.sheet.kalimat *{cursor:text}
+.sheet.kalimat ::selection{background:color-mix(in srgb,var(--kc,#F08C00) 35%,transparent)}
 .sheet.kalimat [data-k]:hover{outline:2px dashed var(--orange);outline-offset:-2px}
 .spBar{position:fixed;z-index:45;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:calc(100vw - 24px);background:var(--glass-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-line);border-radius:14px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:13px;color:var(--ink)}
 .spBar b{display:flex;align-items:center;gap:6px}
@@ -476,7 +477,7 @@ body.rvtutup .spb{display:none}
   <div class="alat" id="spAlat">
     <button type="button" data-alat="pen" title="Spidol: coretan bebas">🖊<span>Spidol</span></button>
     <button type="button" data-alat="hl" title="Stabilo bebas: garis lebar transparan">🖍<span>Stabilo</span></button>
-    <button type="button" data-alat="kal" title="Klik sebuah kalimat untuk menandainya otomatis">¶<span>Kalimat</span></button>
+    <button type="button" data-alat="kal" title="Seret di atas teks; otomatis melebar menjadi kalimat utuh">¶<span>Kalimat</span></button>
     <button type="button" data-alat="line" title="Garis lurus / coret">／<span>Garis</span></button>
     <button type="button" data-alat="rect" title="Kotak">▭<span>Kotak</span></button>
     <button type="button" data-alat="ell" title="Lingkaran">◯<span>Lingkaran</span></button>
@@ -945,7 +946,7 @@ document.addEventListener("mousedown",e=>{if(e.target.closest("[data-warna]"))e.
 document.addEventListener("click",e=>{
   const w=e.target.closest("[data-warna]"); if(!w)return;
   WARNA=w.dataset.warna;try{localStorage.setItem("lpj-warna",WARNA)}catch(_){}
-  if(SPIDOL)SPIDOL.c=WARNA; gambarSwatch();
+  if(SPIDOL){SPIDOL.c=WARNA;SPIDOL.sh.style.setProperty("--kc",WARNA)} gambarSwatch();
 });
 
 /* --- stabilo: blok teks lalu tekan tombol --- */
@@ -977,7 +978,7 @@ $("stbGo").onclick=()=>{
 };
 
 /* --- mode tandai: spidol, stabilo bebas, kalimat otomatis, garis, kotak, lingkaran, panah --- */
-const INFO_ALAT={pen:"Spidol: gambar bebas di halaman.",hl:"Stabilo bebas: sapukan di atas teks.",kal:"Kalimat: klik sebuah kalimat, seluruh kalimat langsung tertandai.",
+const INFO_ALAT={pen:"Spidol: gambar bebas di halaman.",hl:"Stabilo bebas: sapukan di atas teks.",kal:"Kalimat: seret (drag) di atas teks; saat dilepas, tanda melebar menjadi kalimat utuh.",
   line:"Garis: tarik untuk mencoret atau menggaris bawah.",rect:"Kotak: tarik dari sudut ke sudut.",ell:"Lingkaran: tarik untuk melingkari.",arrow:"Panah: tarik dari pangkal ke ujung."};
 function pilihAlat(a){
   if(!SPIDOL)return; SPIDOL.alat=a;
@@ -986,21 +987,26 @@ function pilihAlat(a){
   SPIDOL.sh.classList.toggle("kalimat",a==="kal");
   $("spInfo").textContent=INFO_ALAT[a];
 }
-function kalimatDi(x,y){
-  let node=null,off=0;
-  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(r){node=r.startContainer;off=r.startOffset}}
-  else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(x,y);if(r){node=r.offsetNode;off=r.offset}}
-  if(!node||node.nodeType!==3)return null;
-  const el=node.parentElement.closest("[data-k]"); if(!el||!SPIDOL.sh.contains(el))return null;
-  const blk=node.parentElement.closest("p,td,th,div,li,figcaption")||el;
-  const r1=document.createRange();r1.selectNodeContents(blk);r1.setEnd(node,off);
-  const t=blk.textContent, o=r1.toString().length;
-  let a=0;for(let i=o-1;i>=0;i--){if(/[.!?]/.test(t[i])&&(i+1>=t.length||/\s/.test(t[i+1]))){a=i+1;break}}
-  let z=t.length;for(let i=o;i<t.length;i++){if(/[.!?]/.test(t[i])&&(i+1>=t.length||/\s/.test(t[i+1]))){z=i+1;break}}
+/* rentang yang diseret diperluas ke awal & akhir kalimat (tidak keluar dari paragraf/sel tempat mulai & berhenti) */
+function kalimatDariPilihan(){
+  const sl=getSelection(); if(!sl||!sl.rangeCount||sl.isCollapsed)return null;
+  const rg=sl.getRangeAt(0), elDari=n=>(n.nodeType===3?n.parentElement:n);
+  const el=elDari(rg.startContainer).closest("[data-k]"); if(!el||!SPIDOL||!SPIDOL.sh.contains(el))return null;
+  const bA=elDari(rg.startContainer).closest("p,td,th,li,figcaption")||el;
+  let bZ=elDari(rg.endContainer).closest("p,td,th,li,figcaption")||el;
+  if(!el.contains(bZ))bZ=el;
+  const pjg=(node,off)=>{const r=document.createRange();r.selectNodeContents(el);r.setEnd(node,off);return r.toString().length};
+  const awalBlok=b=>{const r=document.createRange();r.selectNodeContents(el);r.setEndBefore(b);return r.toString().length};
+  const t=el.textContent;
+  const o1=pjg(rg.startContainer,rg.startOffset), o2=el.contains(rg.endContainer)?pjg(rg.endContainer,rg.endOffset):t.length;
+  const batasA=bA===el?0:awalBlok(bA), batasZ=bZ===el?t.length:awalBlok(bZ)+bZ.textContent.length;
+  const ujung=i=>/[.!?]/.test(t[i])&&(i+1>=t.length||/\s/.test(t[i+1]));
+  let a=batasA;for(let i=o1-1;i>=batasA;i--){if(ujung(i)){a=i+1;break}}
+  let z=batasZ;for(let i=Math.max(o1,o2-1);i<batasZ;i++){if(ujung(i)){z=i+1;break}}
   while(a<z&&/\s/.test(t[a]))a++;
-  const q=t.slice(a,z).trim(); if(q.length<2)return null;
-  const r2=document.createRange();r2.selectNodeContents(el);r2.setEndBefore(blk);
-  const sebelum=r2.toString()+t.slice(0,a); let n=0,i=-1; while((i=sebelum.indexOf(q,i+1))>=0)n++;
+  while(z>a&&/\s/.test(t[z-1]))z--;
+  const q=t.slice(a,z); if(q.trim().length<2)return null;
+  const sebelum=t.slice(0,a); let n=0,i=-1; while((i=sebelum.indexOf(q,i+1))>=0)n++;
   return {k:el.dataset.k,q:q.slice(0,400),n,label:el.dataset.l||""};
 }
 function mulaiSpidol(k){
@@ -1038,18 +1044,23 @@ function mulaiSpidol(k){
     kini=null;
   };
   svg.addEventListener("pointerup",akhir); svg.addEventListener("pointercancel",akhir);
-  sh.addEventListener("click",SPIDOL.klik=e=>{
+  // mode kalimat: klik biasa tidak membuka kotak revisi; seretan teks ditandai saat jari/mouse dilepas
+  sh.addEventListener("click",SPIDOL.klik=e=>{if(SPIDOL&&SPIDOL.alat==="kal"){e.preventDefault();e.stopPropagation()}},true);
+  const lepas=()=>setTimeout(()=>{
     if(!SPIDOL||SPIDOL.alat!=="kal")return;
-    e.preventDefault(); e.stopPropagation();
-    const x=kalimatDi(e.clientX,e.clientY); if(!x){$("spInfo").textContent="Klik tepat pada teks kalimat.";return}
+    const x=kalimatDariPilihan(); getSelection().removeAllRanges();
+    if(!x)return;
     if(SPIDOL.kal.some(z=>z.k===x.k&&z.q===x.q&&z.n===x.n))return;
     SPIDOL.kal.push(Object.assign(x,{c:SPIDOL.c})); SPIDOL.urut.push("k"); pasangTanda();
-  },true);
+  },30);
+  sh.addEventListener("mouseup",SPIDOL.lepas=lepas,true); sh.addEventListener("touchend",lepas,true);
+  sh.style.setProperty("--kc",SPIDOL.c);
 }
 function batalSpidol(){
   if(!SPIDOL)return;
   const s=SPIDOL; SPIDOL=null;
   s.svg.remove(); s.sh.classList.remove("kalimat"); if(s.klik)s.sh.removeEventListener("click",s.klik,true);
+  if(s.lepas){s.sh.removeEventListener("mouseup",s.lepas,true);s.sh.removeEventListener("touchend",s.lepas,true)}
   $("spBar").hidden=true; pasangTanda();
 }
 $("spAlat").addEventListener("click",e=>{const b=e.target.closest("[data-alat]");if(b)pilihAlat(b.dataset.alat)});
