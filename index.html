@@ -455,6 +455,24 @@ body.rvtutup .spb{display:none}
 .side .og>.org img{width:42px;height:42px;flex:none;border-radius:50%;background:#fff;padding:4px;object-fit:contain;box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(16,32,64,.08)}
 .side .og>.org b,.side .og.on>.org b,.side .og>.org[aria-pressed="true"] b{color:var(--ink)!important;font-size:14.5px;letter-spacing:.01em}
 .side .og>.org span{color:var(--muted)}
+
+/* ===== Halaman LPJ meniru Google Doc ===== */
+.sheet{font-family:"Times New Roman",Tinos,Times,serif;font-size:16px;line-height:1.5}
+.sheet.doc{padding:44px 46px 44px 56px}
+.sheet .kop{font-weight:700;margin:0}
+.sheet .ppl{display:grid;grid-template-columns:4cm 14px auto;margin:0 0 10px 1.25cm}
+.sheet .ppl+.lpjt,.sheet .kop+.lpjt{margin-top:6px}
+.sheet td,.sheet th{padding:1px 6px}
+.lpjt td.l{width:26%;font-weight:700;text-align:left}
+.lpjt tr.hd>th,.lpjt tr.hd>td{background:#000!important;color:#fff;font-weight:700;text-align:center;text-transform:uppercase;box-shadow:none}
+.lpjt tr.tengah>td{vertical-align:middle}
+.lpjt tr.tengah>td.l{vertical-align:middle}
+.sheet p{margin:0}
+.sheet .dok figcaption{font-size:14.7px;margin-top:2px}
+.sheet .dok figure{margin:4px 0 10px}
+.sheet .dok img{max-height:260px}
+.keu,.lmp{font-size:14.7px;line-height:1.3}
+@media (max-width:560px){.sheet.doc{padding:18px 14px}.sheet .ppl{grid-template-columns:auto 12px 1fr;margin-left:.6cm}}
 </style>
 </head><body>
 
@@ -694,15 +712,16 @@ function img(src,alt){
 }
 
 function lpjSheet(p){
-  const row=(k,label,inner)=>`<tr ${rvAttr(k,label)}>${inner}</tr>`+rvNotesRow(k,2);
-  const rows=p.isi.map(([lab,vals],i)=>row("isi:"+i,lab,`<td class="l">${esc(lab)}</td><td class="just">${vals.map(v=>`<p>${esc(v)}</p>`).join("")}</td>`)).join("");
+  const row=(k,label,inner,extra)=>`<tr ${rvAttr(k,label,extra)}>${inner}</tr>`+rvNotesRow(k,2);
+  const rows=p.isi.map(([lab,vals],i)=>row("isi:"+i,lab,`<td class="l">${esc(lab)}</td><td class="just">${vals.map(v=>`<p>${esc(v)}</p>`).join("")}</td>`,"tengah")).join("");
   const ev=p.ev||{};
   const kosong=`<span class="kosong">Belum diisi</span>`;
   const evRow=(k,lab,s)=>row("ev:"+k,lab,`<td class="l">${lab}</td><td class="just">${paraKaya(s)||kosong}</td>`);
   const dok=(p.dok||[]).length?`<div class="dok">${p.dok.map((f,i)=>`<figure>${img(f.img,f.cap||"Dokumentasi "+(i+1))}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:""}</figure>`).join("")}</div>`:kosong;
-  return `<article class="sheet"><p class="sub">${esc(p.subbab)} ${esc(p.jabatan)}</p><table class="lpjt">
-    ${row("judul","Judul proker",`<th colspan="2">${esc(p.judul)}</th>`)}${rows}
-    <tr><th colspan="2">EVALUASI</th></tr>
+  const kop=`<p class="kop">${esc(p.subbab)}&nbsp;&nbsp;&nbsp;${esc(p.jabatan)}</p>`+(p.pj||[]).map(o=>`<div class="ppl"><span>${esc(o.jabatan||"")}</span><span>:</span><span>${esc(o.nama||"")}</span></div>`).join("");
+  return `<article class="sheet doc">${kop}<table class="lpjt">
+    ${row("judul","Judul proker",`<th colspan="2">${esc(p.judul)}</th>`,"hd")}${rows}
+    <tr class="hd"><th colspan="2">EVALUASI</th></tr>
     ${evRow("kondisi","Kondisi Riil",ev.kondisi)}${evRow("kendala","Kendala",ev.kendala)}${evRow("saran","Saran",ev.saran)}
     ${row("dok","Dokumentasi",`<td class="l">Dokumentasi</td><td>${dok}</td>`)}</table></article>`;
 }
