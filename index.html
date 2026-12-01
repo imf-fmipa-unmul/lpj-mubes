@@ -120,8 +120,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;pad
 .pic{background:#f1f1f1;color:#888;font:12px var(--f);padding:12px;text-align:center;border-radius:4px}
 
 /* Revisi: klik bagian tabel → catatan berwarna per perevisi */
-.rv{cursor:pointer}
-.rv:hover>td,.rv:hover>th,div.rv:hover{background:#FFF6EC}
+.sheet.pilihbaris [data-k]{cursor:pointer}
+.sheet.pilihbaris [data-k]:hover>td,.sheet.pilihbaris [data-k]:hover>th,.sheet.pilihbaris div[data-k]:hover{background:#FFF6EC}
+.sheet [data-k].dipilih>td,.sheet [data-k].dipilih>th,.sheet div[data-k].dipilih{background:#FCE3CC!important}
+.sheet [data-k].dipilih{outline:2px solid var(--orange);outline-offset:-2px}
 .ada>td,.ada>th,div.ada{background:color-mix(in srgb,var(--rc) 9%,#fff)}
 .ada>:first-child{box-shadow:inset 4px 0 0 var(--rc)}
 div.ada{box-shadow:inset 4px 0 0 var(--rc);border-radius:2px}
@@ -312,7 +314,7 @@ svg.coret polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .spBar b i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .spBar button{font:700 13px var(--f);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}
 .spBar button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
-.spb{flex:none;font:700 12px var(--f);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.spb{flex:none;font:700 12px var(--f);border:1px solid var(--orange);background:var(--orange);color:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .spb:hover{border-color:var(--orange)}
 body.rvtutup .spb{display:none}
 .masuk{animation:masuk .5s var(--ease) both}
@@ -478,6 +480,7 @@ body.rvtutup .spb{display:none}
 <div class="stbBtn" id="stbBtn" hidden><span class="sw" data-swp></span><button type="button" id="stbGo">🖍 Stabilo + catatan</button></div>
 <div class="spBar" id="spBar" hidden role="toolbar" aria-label="Alat tandai">
   <div class="alat" id="spAlat">
+    <button type="button" data-alat="baris" title="Pilih baris/bagian tabel untuk diberi catatan">▦<span>Bagian</span></button>
     <button type="button" data-alat="pen" title="Spidol: coretan bebas">🖊<span>Spidol</span></button>
     <button type="button" data-alat="hl" title="Stabilo bebas: garis lebar transparan">🖍<span>Stabilo</span></button>
     <button type="button" data-alat="kal" title="Seret di atas kata/kalimat yang ingin ditandai">¶<span>Teks</span></button>
@@ -629,7 +632,7 @@ function noteHtml(r,withLabel){
 function rvAttr(k,label,extra=""){
   const rs=prog?revOf(prog.id,k):[], open=rs.filter(r=>!r.selesai), last=open[open.length-1];
   const cls=(extra?extra+" ":"")+(revBuka()?"rv":"rvx")+(open.length?" ada":"")+(SEL&&SEL.k===k?" pilih":"");
-  return `class="${cls}" data-k="${esc(k)}" data-l="${esc(label)}"${last?` style="--rc:${warna(last.nama)}"`:""}${revBuka()?` title="Klik untuk merevisi: ${esc(label)}"`:""}`;
+  return `class="${cls}" data-k="${esc(k)}" data-l="${esc(label)}"${last?` style="--rc:${warna(last.nama)}"`:""}`;
 }
 function rvNotesRow(k,cols){
   const rs=prog?revOf(prog.id,k):[];
@@ -679,7 +682,7 @@ function drawInfo(){
   const pj=prog?(prog.lamp?`Lampiran ${prog.kode} ${prog.judul}`:`${ps.indexOf(prog)+1}. ${prog.judul}`):"";
   $("info").innerHTML=`<span class="cr">${org.abbr} <span class="gt">›</span></span><b>${esc(jab)}</b><span>${esc(siapa(org,role))}</span>`+(pj?`<span class="gt">›</span><button type="button" class="pp" id="ppBtn" title="Ganti proker">${esc(pj)}</button>`:"")+
     (DATA&&perevisi().size?`<span class="rvleg">Perevisi: ${[...perevisi().values()].map(v=>`<i style="--c:${v.c}">${esc(v.nama)}</i>`).join("")}</span>`:"")+
-    (DATA?`<span class="hint">${revBuka()?"Klik bagian tabel mana pun untuk menambah revisi.":"Revisi sedang ditutup."}</span>`:"");
+    (DATA?`<span class="hint">${revBuka()?"Untuk memberi revisi, tekan ✏️ Tandai di atas halaman.":"Revisi sedang ditutup."}</span>`:"");
 }
 function mtEmpty(icon,title,text,btn){
   return `<div class="empty"><i>${icon}</i><b>${title}</b><span>${text}</span>${btn||""}</div>`;
@@ -959,7 +962,7 @@ document.addEventListener("click",e=>{
 /* --- stabilo: blok teks lalu tekan tombol --- */
 let PILIH=null;
 function cekPilihan(){
-  const b=$("stbBtn");
+  const b=$("stbBtn"); b.hidden=true; return;   // revisi hanya lewat tombol ✏️ Tandai
   if(!DATA||!prog||!revBuka()||SPIDOL){b.hidden=true;return}
   const sl=getSelection();
   if(!sl||!sl.rangeCount||sl.isCollapsed){b.hidden=true;return}
@@ -985,13 +988,14 @@ $("stbGo").onclick=()=>{
 };
 
 /* --- mode tandai: spidol, stabilo bebas, kalimat otomatis, garis, kotak, lingkaran, panah --- */
-const INFO_ALAT={pen:"Spidol: gambar bebas di halaman.",hl:"Stabilo bebas: sapukan di atas teks.",kal:"Teks: seret (drag) di atas kata/kalimat yang ingin ditandai.",
+const INFO_ALAT={baris:"Bagian: klik baris/bagian tabel yang ingin diberi catatan, lalu tekan Selesai.",pen:"Spidol: gambar bebas di halaman.",hl:"Stabilo bebas: sapukan di atas teks.",kal:"Teks: seret (drag) di atas kata/kalimat yang ingin ditandai.",
   line:"Garis: tarik untuk mencoret atau menggaris bawah.",rect:"Kotak: tarik dari sudut ke sudut.",ell:"Lingkaran: tarik untuk melingkari.",arrow:"Panah: tarik dari pangkal ke ujung."};
 function pilihAlat(a){
   if(!SPIDOL)return; SPIDOL.alat=a;
   document.querySelectorAll("#spAlat [data-alat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.alat===a));
-  SPIDOL.svg.style.pointerEvents=a==="kal"?"none":"";
+  SPIDOL.svg.style.pointerEvents=(a==="kal"||a==="baris")?"none":"";
   SPIDOL.sh.classList.toggle("kalimat",a==="kal");
+  SPIDOL.sh.classList.toggle("pilihbaris",a==="baris");
   $("spInfo").textContent=INFO_ALAT[a];
 }
 /* rentang yang diseret diperluas ke awal & akhir kalimat (tidak keluar dari paragraf/sel tempat mulai & berhenti) */
@@ -1026,8 +1030,8 @@ function mulaiSpidol(k){
   const svg=document.createElementNS(SVGNS,"svg");
   svg.setAttribute("class","coret aktif");svg.setAttribute("viewBox","0 0 1 1");svg.setAttribute("preserveAspectRatio","none");
   sh.appendChild(svg);
-  SPIDOL={sh,svg,item:[],kal:[],urut:[],alat:"pen",c:warnaKini()};
-  $("spBar").hidden=false; $("stbBtn").hidden=true; gambarSwatch(); pilihAlat("pen");
+  SPIDOL={sh,svg,item:[],kal:[],urut:[],alat:"baris",c:warnaKini(),baris:null};
+  $("spBar").hidden=false; $("stbBtn").hidden=true; gambarSwatch(); pilihAlat("baris");
   let kini=null;
   const titik=e=>{const r=sh.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   svg.addEventListener("pointerdown",e=>{
@@ -1054,7 +1058,18 @@ function mulaiSpidol(k){
   };
   svg.addEventListener("pointerup",akhir); svg.addEventListener("pointercancel",akhir);
   // mode kalimat: klik biasa tidak membuka kotak revisi; seretan teks ditandai saat jari/mouse dilepas
-  sh.addEventListener("click",SPIDOL.klik=e=>{if(SPIDOL&&SPIDOL.alat==="kal"){e.preventDefault();e.stopPropagation()}},true);
+  sh.addEventListener("click",SPIDOL.klik=e=>{
+    if(!SPIDOL)return;
+    if(SPIDOL.alat==="baris"){
+      if(e.target.closest("button"))return;
+      e.preventDefault(); e.stopPropagation();
+      const el=e.target.closest("[data-k]"); if(!el||!sh.contains(el))return;
+      sh.querySelectorAll(".dipilih").forEach(x=>x.classList.remove("dipilih"));
+      if(SPIDOL.baris&&SPIDOL.baris.k===el.dataset.k){SPIDOL.baris=null;$("spInfo").textContent=INFO_ALAT.baris;return}
+      el.classList.add("dipilih"); SPIDOL.baris={k:el.dataset.k,label:el.dataset.l||""};
+      $("spInfo").textContent=`Dipilih: ${SPIDOL.baris.label||"bagian ini"}. Tambah tanda lain atau tekan Selesai & tulis catatan.`;
+    }else if(SPIDOL.alat==="kal"){e.preventDefault();e.stopPropagation()}
+  },true);
   const lepas=()=>setTimeout(()=>{
     if(!SPIDOL||SPIDOL.alat!=="kal")return;
     const x=kalimatDariPilihan(); getSelection().removeAllRanges();
@@ -1068,7 +1083,7 @@ function mulaiSpidol(k){
 function batalSpidol(){
   if(!SPIDOL)return;
   const s=SPIDOL; SPIDOL=null;
-  s.svg.remove(); s.sh.classList.remove("kalimat"); if(s.klik)s.sh.removeEventListener("click",s.klik,true);
+  s.svg.remove(); s.sh.classList.remove("kalimat","pilihbaris"); s.sh.querySelectorAll(".dipilih").forEach(x=>x.classList.remove("dipilih")); if(s.klik)s.sh.removeEventListener("click",s.klik,true);
   if(s.lepas){s.sh.removeEventListener("mouseup",s.lepas,true);s.sh.removeEventListener("touchend",s.lepas,true)}
   $("spBar").hidden=true; pasangTanda();
 }
@@ -1081,7 +1096,11 @@ $("spUndo").onclick=()=>{
 $("spOk").onclick=()=>{
   if(!SPIDOL)return;
   const {sh,svg,item,kal,c}=SPIDOL;
-  if(!item.length&&!kal.length){batalSpidol();return}
+  const bar=SPIDOL.baris;
+  if(!item.length&&!kal.length){
+    if(!bar){$("spInfo").textContent="Pilih bagian tabel atau buat tanda dulu.";return}
+    batalSpidol(); TANDA=null; bukaRevisi(bar.k,bar.label); return;
+  }
   const sr=sh.getBoundingClientRect();
   let el=null, g=[];
   if(item.length){
@@ -1093,14 +1112,16 @@ $("spOk").onclick=()=>{
     g=item.map(it=>{const p=[];for(let i=0;i<it.p.length;i+=2){const px=sr.left+it.p[i]*sr.width, py=sr.top+it.p[i+1]*sr.height;
       p.push(Math.round((px-ar.left)/ar.width*1000)/1000,Math.round((py-ar.top)/ar.height*1000)/1000)}return {t:it.t,c:it.c,p}});
   }
-  const k=el?el.dataset.k:(kal[0]?kal[0].k:"coret:halaman");
-  const label=el?(el.dataset.l||""):(kal[0]?kal[0].label:"Halaman");
+  // k = bagian yang dicatat (baris dipilih diutamakan); jangkar = patokan posisi coretan
+  const k=bar?bar.k:el?el.dataset.k:(kal[0]?kal[0].k:"coret:halaman");
+  const label=bar?bar.label:el?(el.dataset.l||""):(kal[0]?kal[0].label:"Halaman");
+  const jangkar=item.length?(el?el.dataset.k:"coret:halaman"):k;
   const ring=[item.length?item.length+" tanda":"",kal.length?kal.length+" kalimat":""].filter(Boolean).join(", ");
   const sKal=kal.map(x=>({k:x.k,q:x.q,n:x.n,c:x.c}));
   batalSpidol();
   // alamat permintaan dibatasi panjangnya: titik coretan dirampingkan bila perlu
   for(let u=0;u<6&&JSON.stringify({g,s:sKal}).length>6500;u++)g.forEach(x=>{if((x.t==="pen"||x.t==="hl")&&x.p.length>8){const q=[];for(let i=0;i<x.p.length;i+=4)q.push(x.p[i],x.p[i+1]);if(q[q.length-2]!==x.p[x.p.length-2])q.push(x.p[x.p.length-2],x.p[x.p.length-1]);x.p=q}});
-  TANDA={jenis:"tanda",k,c,g,s:sKal};
+  TANDA={jenis:"tanda",k:jangkar,c,g,s:sKal};
   bukaRevisi(k,`Tandai (${ring})`+(label?" · "+label:"")+(kal.length===1&&!item.length?`: “${pendek(kal[0].q)}”`:""));
 };
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SPIDOL)batalSpidol()});
@@ -1149,9 +1170,6 @@ document.addEventListener("click",e=>{
   if(zb){zoom(zb.closest(".zm").dataset.zp,+zb.dataset.zm);return}
   const sp=e.target.closest("button[data-spidol]");
   if(sp){mulaiSpidol(sp.dataset.spidol);return}
-  const r=e.target.closest(".desk .rv");
-  const sl=getSelection();
-  if(r&&(!sl||sl.isCollapsed||!r.contains(sl.anchorNode)))bukaRevisi(r.dataset.k,r.dataset.l);
 });
 $("rvX").onclick=tutupRevisi;
 $("rvKirim").onclick=kirimRevisi;
