@@ -870,6 +870,14 @@ function jsonp(params,ms=45000){
     sc.src=API+"?"+new URLSearchParams(Object.assign({},params,{cb}));document.body.appendChild(sc);
   });
 }
+/* muat data dengan coba ulang otomatis (server sibuk saat banyak yang membuka bersamaan) */
+async function jsonpUlang(params,kali=4){
+  for(let i=0;;i++){
+    try{return await jsonp(params,25000)}
+    catch(err){if(i>=kali-1||/perbaikan|Sesi habis/.test(err.message))throw err;
+      $("liveT").textContent="Server sibuk, mencoba lagi…";await new Promise(r=>setTimeout(r,1200*(i+1)+Math.random()*1500))}
+  }
+}
 /* zoom dokumen per panel: tombol − / + atau Ctrl + scroll (pinch di touchpad) */
 const ZL=[.5,.67,.75,.85,1,1.1,1.25,1.5,1.75,2,2.5,3];
 const Z={lpj:1,lamp:1};
@@ -1257,7 +1265,7 @@ function muat(){
   const live=$("live"); live.className="live"; $("liveT").textContent="Mengambil data dari Google Doc…";
   if(!DATA) drawPanes();
   let tokA=null;try{tokA=sessionStorage.getItem("lpj-adm")}catch(e){}
-  jsonp(Object.assign({data:1},tokA?{tok:tokA}:{})).then(d=>{
+  jsonpUlang(Object.assign({data:1},tokA?{tok:tokA}:{})).then(d=>{
     if(d.perbaikan){$("perbaikanW").hidden=false;$("pwPesan").textContent=d.pesan||"";live.className="live";$("liveT").textContent="Sedang perbaikan";live.title="Web sedang dalam perbaikan";tutupMenu();if(SEL)tutupRevisi();return}
     $("perbaikanW").hidden=true;
     $("admBanner").hidden=!d.perbaikanAktif;
