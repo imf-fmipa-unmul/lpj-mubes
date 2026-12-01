@@ -1476,7 +1476,9 @@ function admAman(){
     <div class="asec"><h4>Sandi form isian per lembaga</h4><p class="nt2">Sandi yang dipakai pengurus untuk masuk ke form isian. Setelah diganti, pengurus lembaga itu harus masuk lagi dengan sandi baru.</p>
       <div class="arow"><label class="l" style="flex:0 0 140px">Lembaga<select id="admSL">${LEMS.map(l=>`<option>${l}</option>`).join("")}</select></label>
       <label class="l">Sandi baru (6–40 karakter)<input type="text" id="admS1" maxlength="40" autocomplete="off"></label>
-      <button type="button" class="tb pri" data-ax="sandi">Ganti sandi</button></div><p class="nt2" id="admSMsg"></p></div>`;
+      <button type="button" class="tb pri" data-ax="sandi">Ganti sandi</button></div><p class="nt2" id="admSMsg"></p></div>
+    <div class="asec"><h4>Kode sumber</h4><p class="nt2">Arsip kode sumber sistem LPJ (web, form, server, panduan) beserta README cara membangun ulang, untuk referensi kepengurusan berikutnya. Tersimpan di Google Drive LPJ; hanya bisa dibuka akun yang diberi akses. Sandi, PIN, dan kunci rahasia tidak ikut di arsip.</p>
+      <div class="arow"><a class="tb pri" href="https://drive.google.com/drive/folders/1fMcHG_Z4xwEE9tYiM78qev3VWhRGR8BN" target="_blank" rel="noopener" style="text-decoration:none">Buka folder kode sumber ↗</a></div></div>`;
 }
 function admPakaiRevisi(rev){
   AD.rev=rev;
