@@ -170,6 +170,8 @@ div.ada{box-shadow:inset 4px 0 0 var(--rc);border-radius:2px}
 .rvbox .act span.err{color:#E5674F}
 .rvbox .kirim{font:700 13px var(--f);border:0;border-radius:8px;padding:9px 16px;background:var(--orange);color:#fff;cursor:pointer}
 .rvbox .kirim:disabled{opacity:.6;cursor:wait}
+.rvbox .izt{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}.rvbox .izt.err{color:#c0392b}.rvbox .tb{font:600 13px var(--f);border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);cursor:pointer}
+.rvbox input[readonly]{opacity:.75;cursor:not-allowed}
 .rvbox .lama{max-height:180px;overflow:auto;border-radius:8px}
 @media (max-width:560px){.rvbox{right:8px;left:8px;bottom:8px;width:auto}}
 
@@ -406,13 +408,13 @@ body.rvtutup .spb{display:none}
 :root[data-theme="dark"] .empty i{background:var(--chip);box-shadow:none}
 :root[data-theme="dark"] .org[aria-pressed="true"] b{color:#fff}
 @media (max-width:560px){.side .org{flex-direction:row;text-align:left;padding:7px 10px;gap:12px}.side .org span:first-of-type{display:block}.side .org img{width:34px;height:34px}}
-@media (min-width:901px){
+@media (min-width:901px),(orientation:landscape){
   html,body{height:100%}
   body{display:flex;flex-direction:column}
   main{flex:1;min-height:0}
   .pane{height:auto;min-height:0}
 }
-@media (max-width:900px){
+@media (max-width:900px) and (orientation:portrait){
   .switch{display:flex}
   main{grid-template-columns:minmax(0,1fr)}
   main[data-show="lpj"] .pane.lamp, main[data-show="lamp"] .pane.lpj{display:none}
@@ -528,15 +530,16 @@ body.rvtutup .spb{display:none}
 
 <main class="wrap" id="main" data-show="lpj">
   <section class="pane lpj">
-    <div class="bar"><div class="nm"><span class="tag">LPJ</span><span class="ttl" id="lpjT"></span></div><div class="kn"><button type="button" class="spb" data-spidol="lpj" title="Tandai halaman untuk memberi revisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Tandai</button><div class="zm" data-zp="lpj" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div><a class="open" id="lpjO" target="_blank" rel="noopener">Buka Google Doc ↗</a></div></div>
+    <div class="bar"><div class="nm"><span class="tag">LPJ</span><span class="ttl" id="lpjT"></span></div><div class="kn"><button type="button" class="spb" data-spidol="lpj" title="Tandai halaman untuk memberi revisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Tandai</button><div class="zm" data-zp="lpj" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div></div></div>
     <div class="desk" id="lpjD"></div>
   </section>
   <section class="pane lamp">
-    <div class="bar"><div class="nm"><span class="tag">SPJ</span><span class="ttl" id="lampT"></span></div><div class="kn"><button type="button" class="spb" data-spidol="lamp" title="Tandai halaman untuk memberi revisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Tandai</button><div class="zm" data-zp="lamp" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div><a class="open" id="lampO" target="_blank" rel="noopener">Buka Google Doc ↗</a></div></div>
+    <div class="bar"><div class="nm"><span class="tag">SPJ</span><span class="ttl" id="lampT"></span></div><div class="kn"><button type="button" class="spb" data-spidol="lamp" title="Tandai halaman untuk memberi revisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Tandai</button><div class="zm" data-zp="lamp" role="group" aria-label="Perbesar dokumen"><button type="button" data-zm="-1" aria-label="Perkecil" title="Perkecil (Ctrl + scroll)">−</button><button type="button" class="zv" data-zm="0" title="Kembali ke 100%">100%</button><button type="button" data-zm="1" aria-label="Perbesar" title="Perbesar (Ctrl + scroll)">+</button></div></div></div>
     <div class="desk" id="lampD"></div>
   </section>
 </main>
 
+<div class="rvbox" id="izbox" hidden role="dialog" aria-label="Izin menandai"></div>
 <div class="rvbox" id="rvbox" hidden role="dialog" aria-label="Tambah revisi">
   <div class="top"><div><small>Revisi bagian</small><b id="rvLabel"></b><span id="rvProg"></span></div><button type="button" class="x" id="rvX" aria-label="Tutup">✕</button></div>
   <div class="lama nts" id="rvLama"></div>
@@ -777,9 +780,9 @@ function lampSheet(l){
   let isi;
   if(l.mode==="docs"&&l.jenis!=="gambar"){     // ditempel apa adanya dari file: tampilkan teks tabelnya
     const tb=l.tabel||[];
-    isi=`<p class="cap" style="font-style:italic;font-size:13px">Ditempel apa adanya dari file ${esc(l.file||"")}. Format asli (warna, foto) lihat di Google Doc.</p>`+(tb.length?`<div class="tw"><table class="lmp">${tb.map((r,i)=>i===0?`<tr>${r.map(v=>`<th>${esc(v)}</th>`).join("")}</tr>`:`<tr ${rvAttr("lamp:row:"+(i-1),"Baris "+i+(r[1]?": "+r[1]:""))}>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="kosong">Tabel tidak terbaca; lihat di Google Doc.</p>`);
+    isi=`<p class="cap" style="font-style:italic;font-size:13px">Ditempel apa adanya dari file ${esc(l.file||"")}.</p>`+(tb.length?`<div class="tw"><table class="lmp">${tb.map((r,i)=>i===0?`<tr>${r.map(v=>`<th>${esc(v)}</th>`).join("")}</tr>`:`<tr ${rvAttr("lamp:row:"+(i-1),"Baris "+i+(r[1]?": "+r[1]:""))}>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="kosong">Tabel tidak terbaca; lihat di Google Doc.</p>`);
   }else if(l.jenis==="gambar"&&l.mode==="docs"){
-    isi=`<p class="kosong">Lampiran ini ditempel apa adanya dari file ${esc(l.file||"")}. Lihat gambarnya di Google Doc.</p>`;
+    isi=`<p class="kosong">Lampiran ini ditempel apa adanya dari file ${esc(l.file||"")}.</p>`;
   }else if(l.jenis==="gambar"){
     isi=(l.gambar||[]).length?l.gambar.map((g,i)=>`<figure ${rvAttr("lamp:img:"+i,"Gambar "+(i+1),"gbr")}>${img(g,"Gambar "+(i+1))}</figure>`).join("")
       :`<p class="kosong">Belum diisi lewat form LPJ.</p>`;
@@ -819,7 +822,6 @@ function lampSheet(l){
 function drawPanes2(L,R){
   $("main").dataset.mode=prog&&prog.lamp?"lamp":"";
   $("switch").hidden=!!(prog&&prog.lamp);
-  $("lpjO").href=DOC;$("lampO").href=DOC;
   if(!DATA){
     const t=$("live").classList.contains("bad");
     const box=t?mtEmpty("!","Data gagal dimuat","Periksa koneksi internet lalu coba lagi.",`<button type="button" onclick="muat()">Coba lagi</button>`):mtEmpty("…","Mengambil data","LPJ diambil langsung dari Google Doc, tunggu sebentar.");
@@ -1053,6 +1055,7 @@ function kalimatDariPilihan(){
 }
 function mulaiSpidol(k){
   if(!revBuka()||!prog)return;
+  if(!izinOk()){const z=izinData();if(z&&z.status==="menunggu"){cekIzin(true).then(z2=>{if(z2&&z2.status==="disetujui")mulaiSpidol(k);else bukaIzin(k)});return}bukaIzin(k);return}
   if(SPIDOL)batalSpidol();
   if(SEL)tutupRevisi();
   const sh=$(k==="lpj"?"lpjD":"lampD").querySelector(".sheet"); if(!sh)return;
@@ -1164,7 +1167,8 @@ function bukaRevisi(k,label){
   $("rvLabel").textContent=label; $("rvProg").textContent=`${prog.subbab} · ${prog.judul}`;
   $("rvMsg").textContent="Warna perevisi diberikan otomatis."; $("rvMsg").className="";
   let nm="";try{nm=localStorage.getItem("lpj-perevisi")||""}catch(e){}
-  if(!$("rvNama").value)$("rvNama").value=nm;
+  const zi=izinData();
+  if(!AD.tok&&zi&&zi.status==="disetujui"){$("rvNama").value=zi.nama;$("rvNama").readOnly=true}else{$("rvNama").readOnly=false;if(!$("rvNama").value)$("rvNama").value=nm}
   $("rvNames").innerHTML=[...perevisi().values()].map(v=>`<option value="${esc(v.nama)}">`).join("");
   dotNama(); isiLama(); $("rvbox").hidden=false; drawPanes(true);
   ($("rvNama").value?$("rvTeks"):$("rvNama")).focus({preventScroll:true});
@@ -1178,11 +1182,12 @@ async function kirimRevisi(){
   if(!catatan){m.textContent="Tulis catatan revisinya dulu.";m.className="err";$("rvTeks").focus();return}
   b.disabled=true;b.textContent="Mengirim…";m.textContent="";m.className="";
   try{
-    const d=await jsonp(Object.assign({aksi:"revisi",pid:SEL.pid,bagian:SEL.k,label:SEL.label,nama,catatan},SEL.tanda?{tanda:JSON.stringify(SEL.tanda)}:{},AD.tok?{tok:AD.tok}:{}));
+    const zi=izinData();
+    const d=await jsonp(Object.assign({aksi:"revisi",pid:SEL.pid,bagian:SEL.k,label:SEL.label,nama,catatan},SEL.tanda?{tanda:JSON.stringify(SEL.tanda)}:{},AD.tok?{tok:AD.tok}:{},zi?{iz:zi.id,ik:zi.kunci}:{}));
     if(SEL.tanda){SEL.tanda=null;TANDA=null}
     DATA.revisi=d.revisi;if(d.id&&d.kunci)kunciSet(d.id,d.kunci);try{localStorage.setItem("lpj-perevisi",nama)}catch(e){}
     $("rvTeks").value="";m.textContent="Revisi terkirim.";redraw();dotNama();
-  }catch(err){m.textContent="Gagal mengirim: "+err.message;m.className="err"}
+  }catch(err){m.textContent="Gagal mengirim: "+err.message;m.className="err";if(/izin menandai/.test(err.message))cekIzin(true)}
   finally{b.disabled=false;b.textContent="Kirim revisi"}
 }
 async function ubahStatus(id,v,btn){
@@ -1199,6 +1204,46 @@ document.addEventListener("click",e=>{
   if(zb){zoom(zb.closest(".zm").dataset.zp,+zb.dataset.zm);return}
   const sp=e.target.closest("button[data-spidol]");
   if(sp){mulaiSpidol(sp.dataset.spidol);return}
+});
+
+/* ================= Izin menandai: hanya orang yang disetujui admin; yang lain cukup meninjau ================= */
+function izinData(){try{return JSON.parse(localStorage.getItem("lpj-izin")||"null")}catch(e){return null}}
+function izinSimpan(o){try{o?localStorage.setItem("lpj-izin",JSON.stringify(o)):localStorage.removeItem("lpj-izin")}catch(e){}}
+function izinOk(){if(AD.tok)return true;const z=izinData();return !!(z&&z.status==="disetujui")}
+let IZ_K=null;
+function bukaIzin(k,pesan){
+  IZ_K=k;const z=izinData(),b=$("izbox");
+  const st=z&&z.status, info=`<p class="izt">Menandai dan memberi revisi hanya untuk orang yang diberi akses oleh pengurus. Tanpa izin, kamu tetap bisa meninjau LPJ.</p>`;
+  let isi;
+  if(st==="menunggu")isi=`${info}<p class="izt">Permintaan atas nama <b>${esc(z.nama)}</b> sedang menunggu persetujuan admin.</p>
+    <div class="act"><span id="izMsg">${esc(pesan||"")}</span><span style="display:flex;gap:8px"><button type="button" class="tb" data-iz="ganti">Ganti nama</button><button type="button" class="kirim" data-iz="cek">Cek lagi</button></span></div>`;
+  else isi=`${info}${st==="ditolak"||st==="dicabut"?`<p class="izt err">Izin atas nama <b>${esc(z.nama)}</b> ${st==="ditolak"?"ditolak":"sudah dicabut"} admin. Kamu bisa meminta lagi.</p>`:""}
+    <label>Nama lengkap<input id="izNama" maxlength="80" autocomplete="name" placeholder="Tulis nama lengkap sesuai identitas" value="${esc(z&&z.nama||"")}"></label>
+    <div class="act"><span id="izMsg">${esc(pesan||"")}</span><button type="button" class="kirim" data-iz="minta">Minta izin</button></div>`;
+  b.innerHTML=`<div class="top"><div><small>Izin menandai</small><b>Minta akses untuk menandai</b></div><button type="button" class="x" data-iz="tutup" aria-label="Tutup">✕</button></div>${isi}`;
+  b.hidden=false;const i=$("izNama");if(i)setTimeout(()=>i.focus({preventScroll:true}),40);
+}
+function tutupIzin(){$("izbox").hidden=true;IZ_K=null}
+async function cekIzin(diam){
+  const z=izinData();if(!z)return null;
+  try{const r=await jsonp({aksi:"izin_cek",iz:z.id,ik:z.kunci});if(r.status==="tidak ada"){izinSimpan(null);return null}
+    z.status=r.status;z.nama=r.nama||z.nama;izinSimpan(z);return z}catch(e){if(!diam)throw e;return z}
+}
+$("izbox").addEventListener("click",async e=>{
+  const t=e.target.closest("button[data-iz]");if(!t)return;const a=t.dataset.iz,m=$("izMsg");
+  if(a==="tutup")return tutupIzin();
+  if(a==="ganti"){izinSimpan(null);return bukaIzin(IZ_K)}
+  if(a==="cek"){t.disabled=true;t.textContent="Memeriksa…";
+    try{const z=await cekIzin();if(z&&z.status==="disetujui"){const k=IZ_K;tutupIzin();if(k)mulaiSpidol(k);return}
+      bukaIzin(IZ_K,z&&z.status==="menunggu"?"Belum disetujui. Coba cek lagi nanti.":"")}
+    catch(err){m.textContent="Gagal: "+err.message;m.className="err";t.disabled=false;t.textContent="Cek lagi"}return}
+  if(a==="minta"){
+    const nama=$("izNama").value.replace(/\s+/g," ").trim();
+    if(nama.length<3){m.textContent="Tulis nama lengkap kamu.";m.className="err";$("izNama").focus();return}
+    t.disabled=true;t.textContent="Mengirim…";m.textContent="";m.className="";
+    try{const r=await jsonp({aksi:"izin_minta",nama});izinSimpan({id:r.id,kunci:r.kunci,nama:r.nama,status:r.status});bukaIzin(IZ_K,"Permintaan terkirim.")}
+    catch(err){m.textContent="Gagal: "+err.message;m.className="err";t.disabled=false;t.textContent="Minta izin"}
+  }
 });
 $("rvX").onclick=tutupRevisi;
 $("rvKirim").onclick=kirimRevisi;
@@ -1289,8 +1334,21 @@ function admRender(){
   const t=AD.tab;
   $("admP").innerHTML=`<div class="admh"><div><b>Kelola web</b><small>Revisi, tampilan, dan keamanan web LPJ</small></div>
     <div style="display:flex;gap:8px;align-items:center"><button type="button" class="tb kc" data-ax="keluar">Keluar admin</button><button type="button" class="x" data-ax="tutup" aria-label="Tutup">✕</button></div></div>
-    <div class="admb2"><div class="tabs" role="tablist">${[["rev","Revisi"],["web","Tampilan web"],["aman","Keamanan"]].map(([k,l])=>`<button type="button" role="tab" data-at="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>
-    ${t==="rev"?admRev():t==="web"?admWeb():admAman()}</div>`;
+    <div class="admb2"><div class="tabs" role="tablist">${[["rev","Revisi"],["izin","Izin menandai"+(AD.izin&&AD.izin.some(z=>z.status==="menunggu")?` (${AD.izin.filter(z=>z.status==="menunggu").length})`:"")],["web","Tampilan web"],["aman","Keamanan"]].map(([k,l])=>`<button type="button" role="tab" data-at="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>
+    ${t==="rev"?admRev():t==="izin"?admIzin():t==="web"?admWeb():admAman()}</div>`;
+}
+function admIzin(){
+  if(AD.izin==null){if(!AD.izinMuat){AD.izinMuat=true;jsonp({aksi:"adm_izin",tok:AD.tok}).then(r=>{AD.izin=r.izin||[];AD.izinMuat=false;if(!$("adm").hidden)admRender()}).catch(e=>{AD.izinMuat=false;admGagal(e)})}
+    return `<p class="nt2">Memuat daftar permintaan izin…</p>`}
+  const L={menunggu:["Menunggu","#b26a00"],disetujui:["Disetujui","#1e8e3e"],ditolak:["Ditolak","#c0392b"],dicabut:["Dicabut","#6b7280"]};
+  const urut=[...AD.izin].sort((a,b)=>(a.status==="menunggu"?0:1)-(b.status==="menunggu"?0:1));
+  const bt=(z,s,l,c)=>`<button type="button" class="tb${c?" "+c:""}" data-aiz="${esc(z.id)}" data-v="${s}">${l}</button>`;
+  return `<p class="nt2">Hanya orang yang disetujui di sini yang bisa memakai tombol Tandai dan mengirim revisi. Pengunjung lain hanya bisa meninjau. Nama revisi mengikuti nama lengkap yang diajukan.</p>
+  <div class="arow"><button type="button" class="tb" data-ax="izmuat">Muat ulang</button><span class="nt2">${AD.izin.length} permintaan · ${AD.izin.filter(z=>z.status==="disetujui").length} disetujui</span></div>
+  ${urut.length?urut.map(z=>{const s=L[z.status]||[z.status,"#6b7280"];return `<div class="arow" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap">
+    <div><b>${esc(z.nama)}</b><br><small style="color:var(--muted)">Diminta ${esc(z.diminta)}${z.diputuskan?" · diputuskan "+esc(z.diputuskan):""}</small></div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font:700 12px var(--f);color:${s[1]}">${s[0]}</span>
+    ${z.status!=="disetujui"?bt(z,"disetujui","Setujui","pri"):bt(z,"dicabut","Cabut")}${z.status==="menunggu"?bt(z,"ditolak","Tolak"):""}${bt(z,"hapus","Hapus","kc")}</div></div>`}).join(""):`<p class="nt2">Belum ada permintaan izin.</p>`}`;
 }
 function admRev(){
   const w=admWarna(), f=AD.f;
@@ -1357,6 +1415,8 @@ $("adm").addEventListener("click",e=>{
   if(ax==="keluar"){admSimpanTok(null);AD.set=null;admLoginView("");if(!$("admBanner").hidden)muat();return}
   if(t.dataset.at){AD.tab=t.dataset.at;AD.yakin=null;AD.msg="";return admRender()}
   if(ax==="muat"){t.disabled=true;return jsonp({aksi:"adm_muat",tok:AD.tok}).then(admTerima).catch(e=>admGagal(e))}
+  if(ax==="izmuat"){AD.izin=null;return admRender()}
+  if(t.dataset.aiz){t.disabled=true;return jsonp({aksi:"adm_izin_set",tok:AD.tok,id:t.dataset.aiz,status:t.dataset.v}).then(r=>{AD.izin=r.izin||[];admRender()}).catch(e=>{admGagal(e);t.disabled=false})}
   if(t.dataset.ast){t.disabled=true;return jsonp({aksi:"adm_status",tok:AD.tok,id:t.dataset.ast,selesai:t.dataset.v}).then(r=>{admPakaiRevisi(r.revisi);admRender()}).catch(e=>{admGagal(e);t.disabled=false})}
   if(t.dataset.adel){
     const id=t.dataset.adel;
