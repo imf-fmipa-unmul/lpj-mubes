@@ -173,6 +173,9 @@ div.ada{box-shadow:inset 4px 0 0 var(--rc);border-radius:2px}
 .rvbox .kirim:disabled{opacity:.6;cursor:wait}
 .rvbox .izt{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}.rvbox .izt.err{color:#c0392b}.rvbox .tb{font:600 13px var(--f);border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);cursor:pointer}
 .rvbox input[readonly]{opacity:.75;cursor:not-allowed}
+.alogo{display:flex;gap:14px;align-items:center;margin:8px 0}.alogo img{width:64px;height:64px;object-fit:contain;border-radius:14px;background:#fff;border:1px solid var(--line);padding:5px}.alb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.awarna{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.awarna label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}.awarna input{width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.ajab{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}.ajab b{font-size:12px;color:var(--muted)}.ajab input{font:14px var(--f);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
 .rvbox .lama{max-height:180px;overflow:auto;border-radius:8px}
 @media (max-width:560px){.rvbox{right:8px;left:8px;bottom:8px;width:auto}}
 
@@ -578,6 +581,28 @@ const ORGS=[
   {id:"iptek",dept:1,label:"IPTEK",who:"Rahma Martina Fitri"}]}
 ];
 const $=id=>document.getElementById(id);
+/* ================= Identitas & tampilan (diatur admin; footer hak cipta tetap) ================= */
+const ORGS_AWAL=JSON.parse(JSON.stringify(ORGS));
+const BAWAAN_KAB={kabinet:"Kabinet Cita Karsa",judul:"Musyawarah Besar 2026",logo:"img/citakarsa.png",petunjuk:"Untuk memberi revisi, tekan tombol Tandai (oranye) di atas halaman.",perbaikan:"Web LPJ sedang dalam perbaikan"};
+const WARNA_AWAL={imf:{ga:"#1d4ed8",gb:"#2563eb",gc:"#0ea5a4",orange:"#f97316"},himafi:{ga:"#111827",gb:"#1e3a8a",gc:"#b8860b",orange:"#ca8a04"},hmgf:{ga:"#7c2d12",gb:"#ea580c",gc:"#f59e0b",orange:"#ea580c"}};
+const IDN=()=>SET().identitas||{};
+function terapkanIdentitas(idt){
+  idt=idt||{};
+  const kb=document.querySelector(".kab");
+  if(kb){kb.querySelector("small").textContent=idt.kabinet||BAWAAN_KAB.kabinet;kb.querySelector("b").textContent=idt.judul||BAWAAN_KAB.judul;
+    const im=kb.querySelector("img");im.src=idt.logoKabinet||BAWAAN_KAB.logo;im.alt="Logo "+(idt.kabinet||BAWAAN_KAB.kabinet)}
+  const pw=document.querySelector("#perbaikanW h2");if(pw)pw.textContent=(idt.teks&&idt.teks.perbaikan)||BAWAAN_KAB.perbaikan;
+  ORGS.forEach((o,oi)=>{
+    const a=ORGS_AWAL[oi],l=(idt.lembaga||{})[o.id]||{};
+    o.abbr=l.abbr||a.abbr;o.full=l.full||a.full;o.scope=l.scope||a.scope;o.logo=l.logo||a.logo;
+    o.roles=a.roles.map((r,i)=>{const j=(idt.jabatan||{})[o.id+"-"+r.id]||{};return Object.assign({},r,{label:j.label||r.label,_u:j.urut!=null?j.urut-.5:i+1})}).sort((x,y)=>x._u-y._u);
+  });
+  if(typeof org!=="undefined"&&org){org=ORGS.find(o=>o.id===org.id)||org;if(typeof role!=="undefined"&&role)role=org.roles.find(r=>r.id===role.id)||org.roles[0]}
+  let st=$("idWarna");if(!st){st=document.createElement("style");st.id="idWarna";document.head.appendChild(st)}
+  st.textContent=ORGS.map(o=>{const w=((idt.lembaga||{})[o.id]||{}).warna||{};const v=["ga","gb","gc","orange"].filter(k=>w[k]).map(k=>`--${k}:${w[k]}`);if(w.gb)v.push(`--navy-2:${w.gb}`);if(!v.length)return"";
+    const sel=o.id==="imf"?`:root:not([data-lem]),:root[data-lem="imf"],:root[data-theme="dark"][data-lem="imf"]`:`:root[data-lem="${o.id}"],:root[data-theme="dark"][data-lem="${o.id}"]`;return `${sel}{${v.join(";")}}`}).join("\n");
+}
+
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp=n=>{n=Number(String(n??"").replace(/[^\d-]/g,""))||0;return (n<0?"-":"")+"Rp"+String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,".")+",00"};
 const para=(s,cls="")=>String(s||"").split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>`<p class="${cls}">${esc(t)}</p>`).join("");
@@ -715,7 +740,7 @@ function drawInfo(){
   const pj=prog?(prog.lamp?`Lampiran ${prog.kode} ${prog.judul}`:`${ps.indexOf(prog)+1}. ${prog.judul}`):"";
   $("info").innerHTML=`<span class="cr">${org.abbr} <span class="gt">›</span></span><b>${esc(jab)}</b><span>${esc(siapa(org,role))}</span>`+(pj?`<span class="gt">›</span><button type="button" class="pp" id="ppBtn" title="Ganti proker">${esc(pj)}</button>`:"")+
     (DATA&&perevisi().size?`<span class="rvleg">Perevisi: ${[...perevisi().values()].map(v=>`<i style="--c:${v.c}">${esc(v.nama)}</i>`).join("")}</span>`:"")+
-    (DATA?`<span class="hint">${revBuka()?"Untuk memberi revisi, tekan tombol Tandai (oranye) di atas halaman.":"Revisi sedang ditutup."}</span>`:"");
+    (DATA?`<span class="hint">${revBuka()?esc((IDN().teks&&IDN().teks.petunjuk)||BAWAAN_KAB.petunjuk):"Revisi sedang ditutup."}</span>`:"");
 }
 function mtEmpty(icon,title,text,btn){
   return `<div class="empty"><i>${icon}</i><b>${title}</b><span>${text}</span>${btn||""}</div>`;
@@ -1266,10 +1291,10 @@ function muat(){
   if(!DATA) drawPanes();
   let tokA=null;try{tokA=sessionStorage.getItem("lpj-adm")}catch(e){}
   jsonpUlang(Object.assign({data:1},tokA?{tok:tokA}:{})).then(d=>{
-    if(d.perbaikan){$("perbaikanW").hidden=false;$("pwPesan").textContent=d.pesan||"";live.className="live";$("liveT").textContent="Sedang perbaikan";live.title="Web sedang dalam perbaikan";tutupMenu();if(SEL)tutupRevisi();return}
+    if(d.perbaikan){$("perbaikanW").hidden=false;$("pwPesan").textContent=d.pesan||"";if(d.judul)document.querySelector("#perbaikanW h2").textContent=d.judul;live.className="live";$("liveT").textContent="Sedang perbaikan";live.title="Web sedang dalam perbaikan";tutupMenu();if(SEL)tutupRevisi();return}
     $("perbaikanW").hidden=true;
     $("admBanner").hidden=!d.perbaikanAktif;
-    const awal=!DATA; DATA=d; DOC=d.doc||"#";
+    const awal=!DATA; DATA=d; DOC=d.doc||"#"; terapkanIdentitas(IDN());
     const um=String(SET().pengumuman||"").trim(); $("umumW").hidden=!um; $("umum").textContent=um;
     if(!revBuka()&&SEL){SEL=null;$("rvbox").hidden=true} live.className="live ok"; $("liveT").textContent="Langsung dari Google Doc · "+d.dimuat; live.title="Data langsung dari Google Doc · dimuat "+d.dimuat;
     if(awal){const h=location.hash.slice(1).split("-");go(h[0]||org.id,h[1]||role.id,h[2],false)}
@@ -1344,8 +1369,8 @@ function admRender(){
   const t=AD.tab;
   $("admP").innerHTML=`<div class="admh"><div><b>Kelola web</b><small>Revisi, tampilan, dan keamanan web LPJ</small></div>
     <div style="display:flex;gap:8px;align-items:center"><button type="button" class="tb kc" data-ax="keluar">Keluar admin</button><button type="button" class="x" data-ax="tutup" aria-label="Tutup">✕</button></div></div>
-    <div class="admb2"><div class="tabs" role="tablist">${[["rev","Revisi"],["izin","Izin menandai"+(AD.izin&&AD.izin.some(z=>z.status==="menunggu")?` (${AD.izin.filter(z=>z.status==="menunggu").length})`:"")],["web","Tampilan web"],["aman","Keamanan"]].map(([k,l])=>`<button type="button" role="tab" data-at="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>
-    ${t==="rev"?admRev():t==="izin"?admIzin():t==="web"?admWeb():admAman()}</div>`;
+    <div class="admb2"><div class="tabs" role="tablist">${[["rev","Revisi"],["izin","Izin menandai"+(AD.izin&&AD.izin.some(z=>z.status==="menunggu")?` (${AD.izin.filter(z=>z.status==="menunggu").length})`:"")],["web","Tampilan web"],["idn","Identitas"],["aman","Keamanan"]].map(([k,l])=>`<button type="button" role="tab" data-at="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>
+    ${t==="rev"?admRev():t==="izin"?admIzin():t==="web"?admWeb():t==="idn"?admIdn():admAman()}</div>`;
 }
 function admIzin(){
   if(AD.izin==null){if(!AD.izinMuat){AD.izinMuat=true;jsonp({aksi:"adm_izin",tok:AD.tok}).then(r=>{AD.izin=r.izin||[];AD.izinMuat=false;if(!$("adm").hidden)admRender()}).catch(e=>{AD.izinMuat=false;admGagal(e)})}
@@ -1359,6 +1384,51 @@ function admIzin(){
     <div><b>${esc(z.nama)}</b><br><small style="color:var(--muted)">Diminta ${esc(z.diminta)}${z.diputuskan?" · diputuskan "+esc(z.diputuskan):""}</small></div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font:700 12px var(--f);color:${s[1]}">${s[0]}</span>
     ${z.status!=="disetujui"?bt(z,"disetujui","Setujui","pri"):bt(z,"dicabut","Cabut")}${z.status==="menunggu"?bt(z,"ditolak","Tolak"):""}${bt(z,"hapus","Hapus","kc")}</div></div>`}).join(""):`<p class="nt2">Belum ada permintaan izin.</p>`}`;
+}
+
+function admIdn(){
+  const d=AD.idn||(AD.idn=JSON.parse(JSON.stringify(AD.set.identitas||{})));
+  if(!AD.namaD)AD.namaD=Object.assign({},AD.set.nama||{});
+  const L=d.lembaga||{},J=d.jabatan||{},T=d.teks||{};
+  const logo=(k,src,def)=>`<div class="alogo"><img src="${esc(src||def)}" alt="Logo"><div class="alb"><button type="button" class="tb" data-ax="logo" data-lk="${k}">Ganti logo</button>${src?`<button type="button" class="tb kc" data-ax="logobawaan" data-lk="${k}">Pakai bawaan</button>`:""}<small class="nt2">PNG/JPG/WebP, diperkecil otomatis.</small></div></div>`;
+  const inp=(path,val,ph,max)=>`<input type="text" data-i="${path}" value="${esc(val||"")}" placeholder="${esc(ph||"")}" maxlength="${max||80}">`;
+  const lem=ORGS_AWAL.map(a=>{const l=L[a.id]||{},w=Object.assign({},WARNA_AWAL[a.id],l.warna||{});
+    return `<div class="agrp"><h4>${esc(a.abbr)} <small class="nt2">(kosongkan kolom untuk memakai bawaan)</small></h4>
+    ${logo(a.id,l.logo,a.logo)}
+    <div class="arow"><label class="l" style="flex:0 0 130px">Singkatan${inp(`lembaga.${a.id}.abbr`,l.abbr,a.abbr,20)}</label><label class="l">Nama lengkap${inp(`lembaga.${a.id}.full`,l.full,a.full)}</label><label class="l">Cakupan${inp(`lembaga.${a.id}.scope`,l.scope,a.scope)}</label></div>
+    <div class="awarna">${[["ga","Gradasi 1"],["gb","Gradasi 2"],["gc","Gradasi 3"],["orange","Aksen tombol"]].map(([k,n])=>`<label>${n}<input type="color" data-w="${a.id}.${k}" value="${esc(w[k])}"></label>`).join("")}</div>
+    <div class="ajab"><b>Urutan</b><b>Nama jabatan</b><b>Nama pengurus</b>${a.roles.map(r=>{const kk=a.id+"-"+r.id,j=J[kk]||{};
+      return `<input type="number" min="1" max="99" data-i="jabatan.${kk}.urut" value="${j.urut!=null?j.urut:""}" placeholder="${a.roles.indexOf(r)+1}">${inp(`jabatan.${kk}.label`,j.label,r.dept?r.label:r.label,60)}<input type="text" data-nm="${kk}" value="${esc(AD.namaD[kk]||"")}" placeholder="${esc(r.who)}" maxlength="80">`}).join("")}</div></div>`}).join("");
+  return `<p class="nt2">Semua kolom boleh dikosongkan untuk memakai isi bawaan. Tekan <b>Pratinjau</b> untuk melihat hasilnya di web tanpa menyimpan, lalu <b>Simpan identitas</b>. Footer hak cipta tidak bisa diubah di sini.</p>
+  <div class="asec"><h4>Identitas kabinet</h4>${logo("kabinet",d.logoKabinet,BAWAAN_KAB.logo)}
+    <div class="arow"><label class="l">Nama kabinet${inp("kabinet",d.kabinet,BAWAAN_KAB.kabinet)}</label><label class="l">Judul web${inp("judul",d.judul,BAWAAN_KAB.judul)}</label></div></div>
+  <div class="asec"><h4>Lembaga, warna, jabatan, dan pengurus</h4><p class="nt2">Urutan: angka 1 = paling atas di menu. Kosongkan untuk urutan bawaan.</p>${lem}</div>
+  <div class="asec"><h4>Teks web</h4>
+    <label class="l">Petunjuk di bawah judul proker${inp("teks.petunjuk",T.petunjuk,BAWAAN_KAB.petunjuk,200)}</label>
+    <label class="l">Judul layar perbaikan${inp("teks.perbaikan",T.perbaikan,BAWAAN_KAB.perbaikan,120)}</label>
+    <p class="nt2">Pengumuman dan pesan perbaikan diatur di tab Tampilan web.</p></div>
+  <div class="arow"><button type="button" class="tb" data-ax="idlihat">Pratinjau</button><button type="button" class="tb pri" data-ax="idsimpan">Simpan identitas</button>
+    <button type="button" class="tb kc" data-ax="idreset">${AD.yakin==="idreset"?"Yakin? Klik lagi":"Kembalikan semua ke bawaan"}</button><span class="nt2" id="admIMsg">${esc(AD.imsg||"")}</span></div>`;
+}
+function kumpulIdn(){
+  if(!AD.idn||!$("admP").querySelector("[data-i]"))return;
+  const d=AD.idn,set=(path,v)=>{const ks=path.split(".");let o=d;ks.slice(0,-1).forEach(k=>{o=o[k]=o[k]&&typeof o[k]==="object"?o[k]:{}});const k=ks[ks.length-1];if(v===""||v==null)delete o[k];else o[k]=v};
+  $("admP").querySelectorAll("[data-i]").forEach(i=>{const v=i.value.trim();set(i.dataset.i,/\.urut$/.test(i.dataset.i)?(v===""?null:Number(v)):v)});
+  $("admP").querySelectorAll("[data-w]").forEach(i=>{const [l,k]=i.dataset.w.split("."),v=i.value.toLowerCase();set(`lembaga.${l}.warna.${k}`,v===WARNA_AWAL[l][k]?"":v)});
+  $("admP").querySelectorAll("[data-nm]").forEach(i=>{const v=i.value.trim();if(v)AD.namaD[i.dataset.nm]=v;else delete AD.namaD[i.dataset.nm]});
+}
+async function unggahLogo(file,k){
+  const m=$("admIMsg");m.textContent="Mengunggah logo…";m.className="nt2";
+  const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error("Gambar tidak terbaca"));im.src=u});
+  const sk=Math.min(1,256/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*sk);cv.height=Math.round(img.height*sk);
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  let url=cv.toDataURL("image/webp",.9),t="webp";if(!/^data:image\/webp/.test(url)){url=cv.toDataURL("image/png");t="png"}
+  const b64=url.split(",")[1],U=6000,n=Math.ceil(b64.length/U),uid=Math.random().toString(36).slice(2,12);
+  const hs=await Promise.all([...Array(n).keys()].map(i=>jsonp({aksi:"adm_logo",tok:AD.tok,uid,i,n,t,d:b64.slice(i*U,(i+1)*U)},60000)));
+  let r=hs.find(h=>h.url);if(!r)r=await jsonp({aksi:"adm_logo",tok:AD.tok,uid,i:0,n,t,d:b64.slice(0,U)},60000);
+  if(!r.url)throw new Error("Logo belum tersimpan, coba lagi");
+  if(k==="kabinet")AD.idn.logoKabinet=r.url;else{AD.idn.lembaga=AD.idn.lembaga||{};(AD.idn.lembaga[k]=AD.idn.lembaga[k]||{}).logo=r.url}
+  AD.imsg="Logo terunggah. Tekan Simpan identitas untuk menerapkan.";admRender();
 }
 function admRev(){
   const w=admWarna(), f=AD.f;
@@ -1394,7 +1464,6 @@ function admWeb(){
     <div class="asec"><label class="l">Pengumuman di web<textarea id="admUm" rows="3" maxlength="600" placeholder="Contoh: Batas revisi LPJ tanggal 5 Desember 2026 pukul 23.59 WITA.">${esc(s.pengumuman)}</textarea></label>
       <p class="nt2">Kosongkan untuk menghilangkan pengumuman.</p></div>
     <div class="asec"><h4>Isi yang ditampilkan</h4><p class="nt2">Hilangkan centang untuk menyembunyikan proker atau lampiran dari web. Isi di Google Doc tidak berubah.</p>${grup}</div>
-    <div class="asec"><h4>Nama pengurus di web</h4><p class="nt2">Kosongkan untuk memakai nama bawaan.</p><div class="anama">${nama}</div></div>
     <div class="arow"><button type="button" class="tb pri" data-ax="simpan">Simpan tampilan web</button><span class="nt2" id="admWMsg">${esc(AD.msg)}</span></div>`;
 }
 function admAman(){
@@ -1423,9 +1492,17 @@ $("adm").addEventListener("click",e=>{
   const ax=t.dataset.ax;
   if(ax==="tutup")return admTutup();
   if(ax==="keluar"){admSimpanTok(null);AD.set=null;admLoginView("");if(!$("admBanner").hidden)muat();return}
-  if(t.dataset.at){AD.tab=t.dataset.at;AD.yakin=null;AD.msg="";return admRender()}
+  if(t.dataset.at){if(AD.tab==="idn")kumpulIdn();AD.tab=t.dataset.at;AD.yakin=null;AD.msg="";return admRender()}
   if(ax==="muat"){t.disabled=true;return jsonp({aksi:"adm_muat",tok:AD.tok}).then(admTerima).catch(e=>admGagal(e))}
   if(ax==="izmuat"){AD.izin=null;return admRender()}
+  if(ax==="logo"){kumpulIdn();let f=$("admLogoF");if(!f){f=document.createElement("input");f.type="file";f.accept="image/*";f.id="admLogoF";f.hidden=true;document.body.appendChild(f);
+      f.onchange=()=>{const x=f.files[0];f.value="";if(x)unggahLogo(x,f.dataset.k).catch(e=>admGagal(e,$("admIMsg")))}}f.dataset.k=t.dataset.lk;return f.click()}
+  if(ax==="logobawaan"){kumpulIdn();const k=t.dataset.lk;if(k==="kabinet")delete AD.idn.logoKabinet;else if(AD.idn.lembaga&&AD.idn.lembaga[k])delete AD.idn.lembaga[k].logo;AD.imsg="Logo kembali ke bawaan (belum disimpan).";return admRender()}
+  if(ax==="idlihat"){kumpulIdn();terapkanIdentitas(AD.idn);redraw();AD.imsg="Pratinjau diterapkan di web (belum disimpan). Tutup jendela ini untuk melihat.";return admRender()}
+  if(ax==="idreset"){if(AD.yakin!=="idreset"){AD.yakin="idreset";return admRender()}AD.yakin=null;AD.idn={};AD.namaD={};AD.imsg="Semua kembali ke bawaan. Tekan Simpan identitas untuk menerapkan.";return admRender()}
+  if(ax==="idsimpan"){kumpulIdn();const m=$("admIMsg");t.disabled=true;m.textContent="Menyimpan…";m.className="nt2";
+    return jsonp({aksi:"adm_identitas",tok:AD.tok,json:JSON.stringify({identitas:AD.idn,nama:AD.namaD})}).then(r=>{AD.set=r.setelan;AD.idn=null;AD.namaD=null;AD.imsg="Tersimpan. Web sudah memakai identitas baru.";admRender();muat()})
+      .catch(e=>{admGagal(e,m);t.disabled=false})}
   if(t.dataset.aiz){t.disabled=true;return jsonp({aksi:"adm_izin_set",tok:AD.tok,id:t.dataset.aiz,status:t.dataset.v}).then(r=>{AD.izin=r.izin||[];admRender()}).catch(e=>{admGagal(e);t.disabled=false})}
   if(t.dataset.ast){t.disabled=true;return jsonp({aksi:"adm_status",tok:AD.tok,id:t.dataset.ast,selesai:t.dataset.v}).then(r=>{admPakaiRevisi(r.revisi);admRender()}).catch(e=>{admGagal(e);t.disabled=false})}
   if(t.dataset.adel){
@@ -1436,8 +1513,7 @@ $("adm").addEventListener("click",e=>{
   }
   if(ax==="simpan"){
     const kirim={revisiBuka:$("admRB").checked,pengumuman:$("admUm").value,perbaikanForm:$("admPF").checked,perbaikanWeb:$("admPW").checked,pesanPerbaikan:$("admPP").value,
-      sembunyi:[...$("admP").querySelectorAll("[data-tampil]")].filter(c=>!c.checked).map(c=>c.dataset.tampil),
-      nama:Object.fromEntries([...$("admP").querySelectorAll("[data-anama]")].map(i=>[i.dataset.anama,i.value.trim()]).filter(x=>x[1]))};
+      sembunyi:[...$("admP").querySelectorAll("[data-tampil]")].filter(c=>!c.checked).map(c=>c.dataset.tampil)};
     const m=$("admWMsg");t.disabled=true;m.textContent="Menyimpan…";m.className="nt2";
     return jsonp({aksi:"adm_setelan",tok:AD.tok,json:JSON.stringify(kirim)}).then(r=>{AD.set=r.setelan;AD.msg="Tersimpan. Web sudah memakai setelan baru.";m.textContent=AD.msg;t.disabled=false;muat()})
       .catch(e=>{admGagal(e,m);t.disabled=false});
