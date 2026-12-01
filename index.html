@@ -116,7 +116,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;pad
 .keu .ket p{margin:0}
 .keu .ket p + p{margin-top:2px}
 .keu .ket .bul{font-style:italic}
-.keu .nota img{display:block;max-width:150px;max-height:190px;margin-top:4px}
+.keu .nota img{display:block;max-width:150px;max-height:190px;margin:4px auto 0}
+.sheet .keu td.nota{text-align:center;vertical-align:top}
 .pic{background:#f1f1f1;color:#888;font:12px var(--f);padding:12px;text-align:center;border-radius:4px}
 
 /* Revisi: klik bagian tabel → catatan berwarna per perevisi */
@@ -739,7 +740,7 @@ function keuSheet(p){
     else{
       const ket=(x.ket||[]).map((l,i,a)=>`<p class="${x.dibulatkan&&i===a.length-1?"bul":""}">${esc(l)}</p>`).join("");
       tr+=`<td class="ket">${ket}</td>`;
-      if(x.ii===0){const nt=(p.nota||[])[x.ni]||{};tr+=`<td class="nota" rowspan="${span[x.ni]}">${esc(nt.toko||"")}${img(nt.img,"Nota "+(x.ni+1))}</td>`}
+      if(x.ii===0){const nt=(p.nota||[])[x.ni]||{};tr+=`<td class="nota" rowspan="${span[x.ni]}"><div class="toko">${esc(nt.toko||"")}</div>${img(nt.img,"Nota "+(x.ni+1))}</td>`}
     }
     body+=x?`<tr ${rvAttr("keu:item:"+r,"Item "+(r+1)+": "+(x.nama||"(tanpa nama)"))}>${tr}</tr>`:`<tr>${tr}</tr>`;
   }
