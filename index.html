@@ -860,12 +860,13 @@ function lampSheet(l){
       :`<p class="kosong">Belum diisi lewat form LPJ.</p>`;
   }else{
     let th;
-    if(l.jenis==="kasC") th=(Array.isArray(l.tajuk)?l.tajuk:[l.judul]).map((t,i)=>`<tr><th colspan="6" style="${i?"font-weight:400":""}">${esc(t)}</th></tr>`).join("")+`<tr><th style="background:#9DC3E6;color:#000">No</th><th style="background:#9DC3E6;color:#000">Tanggal</th><th style="background:#9DC3E6;color:#000">Keterangan</th><th style="background:#9DC3E6;color:#000">Pemasukan</th><th style="background:#9DC3E6;color:#000">Pengeluaran</th><th style="background:#9DC3E6;color:#000">Bukti/Nota</th></tr>`;
+    if(l.jenis==="kasC") th=(Array.isArray(l.tajuk)?l.tajuk:[l.judul]).map((t,i)=>`<tr><th colspan="7" style="${i?"font-weight:400":""}">${esc(t)}</th></tr>`).join("")+`<tr><th style="background:#9DC3E6;color:#000">No</th><th style="background:#9DC3E6;color:#000">Tanggal</th><th style="background:#9DC3E6;color:#000">Keterangan</th><th style="background:#9DC3E6;color:#000">Pemasukan</th><th style="background:#9DC3E6;color:#000">Pengeluaran</th><th style="background:#9DC3E6;color:#000">Bukti Pemasukan</th><th style="background:#9DC3E6;color:#000">Bukti Pengeluaran</th></tr>`;
     else if(l.jenis==="kasA") th=`<tr><th colspan="5">${esc(l.tajuk||"")}</th></tr><tr><th>No</th><th>Sumber Dana</th><th>Pemasukan</th><th>Keterangan</th><th>Bukti/Nota</th></tr>`;
     else if(l.jenis==="kasB") th=`<tr><th rowspan="2">No</th><th rowspan="2">Waktu</th><th colspan="2">Pemasukan</th><th colspan="2">Pengeluaran</th><th rowspan="2">Nota atau Kwitansi</th></tr><tr><th>Jumlah</th><th>Ket</th><th>Jumlah</th><th>Ket</th></tr>`;
     else if(l.jenis==="kasWajib") th=`<tr><th colspan="${kol.length+1}">${esc(l.tajuk||String(l.judul||"").toUpperCase())}</th></tr><tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
     else th=`<tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
-    const nCol=1+kol.length+(kas?1:0);
+    const nCol=1+kol.length+(kas?1:0)+(l.jenis==="kasC"?1:0);
+    const fotoSel=(x,i)=>{const im=`<td class="c">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;return l.jenis!=="kasC"?im:String(x.masuk??"").trim()?im+"<td></td>":"<td></td>"+im};   // kasC: bukti pemasukan / pengeluaran
     if(l.jenis==="kasWajib"&&b.length){        // kas wajib bulanan: baris berisi Nama saja = judul divisi
       const kel=x=>!!x._k, WK={tf:"#F8CBAD",cash:"#C6E0B4",belum:"#FF0000",judul:"#66FFFF"}, BL=["apr","mei","agu","sep","okt","nov"];
       const wr=(x,k)=>BL.includes(k)?(String(x[k]??"").trim()?(x._w&&x._w[k]==="cash"?WK.cash:WK.tf):WK.belum):k==="tf"?WK.tf:k==="cash"?WK.cash:"";
@@ -880,7 +881,7 @@ function lampSheet(l){
       return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${th}${isiW}${totW}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
     }
-    const rows=b.length?b.map((x,i)=>`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${i+1}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}${kas?`<td class="c">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`:""}</tr>`).join("")
+    const rows=b.length?b.map((x,i)=>`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${i+1}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}${kas?fotoSel(x,i):""}</tr>`).join("")
       :`<tr><td colspan="${nCol}" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
     let isiB=rows;
     const kb=l.jenis==="kasB"&&b.length?kelompokBulan(b):null;
@@ -898,8 +899,8 @@ function lampSheet(l){
       const n=v=>Number(String(v??"").replace(/[^\d-]/g,""))||0;
       const m=b.reduce((s,x)=>s+n(x.masuk),0), k=b.reduce((s,x)=>s+n(x.keluar),0);
       tot=l.jenis==="kasC"
-        ?`<tr ${rvAttr("lamp:jumlah","Baris TOTAL")}><td colspan="3" class="c" style="background:#9DC3E6;color:#000"><b>TOTAL</b></td><td class="r" style="background:#9DC3E6;color:#000"><b>${rp(m)}</b></td><td class="r" style="background:#9DC3E6;color:#000"><b>${rp(k)}</b></td><td></td></tr>
-          <tr ${rvAttr("lamp:saldo","Baris SISA")}><td colspan="3" class="c" style="background:#9DC3E6;color:#000"><b>SISA</b></td><td colspan="2" class="r" style="background:#9DC3E6;color:#000"><b>${rp(m-k)}</b></td><td></td></tr>`
+        ?`<tr ${rvAttr("lamp:jumlah","Baris TOTAL")}><td colspan="3" class="c" style="background:#9DC3E6;color:#000"><b>TOTAL</b></td><td class="r" style="background:#9DC3E6;color:#000"><b>${rp(m)}</b></td><td class="r" style="background:#9DC3E6;color:#000"><b>${rp(k)}</b></td><td colspan="2"></td></tr>
+          <tr ${rvAttr("lamp:saldo","Baris SISA")}><td colspan="3" class="c" style="background:#9DC3E6;color:#000"><b>SISA</b></td><td colspan="2" class="r" style="background:#9DC3E6;color:#000"><b>${rp(m-k)}</b></td><td colspan="2"></td></tr>`
         :l.jenis==="kasA"
         ?`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(m)}</b></td><td colspan="2"></td></tr>`
         :`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(m)}</b></td><td></td><td class="r"><b>${rp(k)}</b></td><td colspan="2"></td></tr>
