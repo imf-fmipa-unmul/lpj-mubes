@@ -830,6 +830,18 @@ function lampKwuB(l){
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
+/* kas wajib: tabel "NAIK IMF" (setoran kas ke IMF) — total digabung April+Mei, Agustus+September, Oktober+November+Telat */
+function naikImf(n){
+  if(!n)return"";
+  const BL=[["apr","April"],["mei","Mei"],["agu","Agustus"],["sep","September"],["okt","Oktober"],["nov","November"],["telat","Telat"]],G=[{i:[0,1],k:"k1"},{i:[2,3],k:"k2"},{i:[4,5,6],k:"k3"}];
+  const v=k=>Number(String(n[k]??"").replace(/[^\d]/g,""))||0,ada=k=>String(n[k]??"").trim()!=="";
+  if(!BL.some(([k])=>ada(k))&&!G.some(g=>ada(g.k)))return"";
+  const B=' style="background:#9DC3E6;color:#000"';let h=`<tr><th colspan="4"${B}>NAIK IMF</th></tr><tr><th${B}>Bulan</th><th${B}>Jumlah</th><th${B}>Total</th><th${B}>Ket</th></tr>`,jml=0;
+  G.forEach(g=>{const ks=g.i.map(i=>BL[i][0]),t=ks.some(ada)?ks.reduce((s,k)=>s+v(k),0):null;jml+=t||0;
+    g.i.forEach((i,j)=>{const[k,lab]=BL[i];h+=`<tr><td>${lab}</td><td class="r">${ada(k)?rp(n[k]):""}</td>${j?"":`<td class="r" rowspan="${g.i.length}" style="vertical-align:middle">${t==null?"":rp(t)}</td><td class="c" rowspan="${g.i.length}" style="vertical-align:middle">${esc(n[g.k]||"")}</td>`}</tr>`})});
+  h+=`<tr ${rvAttr("lamp:naik","Baris Jumlah Naik IMF")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(jml)}</b></td><td></td></tr>`;
+  return `<div class="tw" style="margin-top:16px"><table class="lmp" style="font-size:12px;min-width:0;width:auto">${h}</table></div>`;
+}
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
@@ -865,7 +877,7 @@ function lampSheet(l){
       const totW=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="8"><b>Jumlah</b></td><td class="r"><b>${rp(j("total"))}</b></td><td class="r"><b>${rp(j("tf"))}</b></td><td class="r"><b>${rp(j("cash"))}</b></td></tr>
         <tr><td colspan="2">Keterangan warna</td><td style="background:${WK.tf};color:#000">TF</td><td style="background:${WK.cash};color:#000">Cash</td><td style="background:${WK.belum};color:#000">Belum bayar</td><td colspan="6"></td></tr>`;
       th=th.replace(/<tr><th>No<\/th>[\s\S]*$/,`<tr>${["No"].concat(kol.map(k=>k[1])).map(h=>`<th style="background:${WK.judul};color:#000">${esc(h)}</th>`).join("")}</tr>`);
-      return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${th}${isiW}${totW}</table></div>
+      return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${th}${isiW}${totW}</table></div>${naikImf(l.naik)}
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
     }
     const rows=b.length?b.map((x,i)=>`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${i+1}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}${kas?`<td class="c">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`:""}</tr>`).join("")
