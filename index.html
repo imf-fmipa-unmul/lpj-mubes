@@ -800,7 +800,7 @@ function drawPanes(keep){
   pasangTanda();
 }
 function lampSheet(l){
-  const kas=l.jenis==="kasA"||l.jenis==="kasB", kol=l.kolom||[], b=l.baris||[];
+  const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   const uangK=new Set(["masuk","keluar","total","tf","cash"]);
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
   const kr=revOf(l.id);
@@ -815,7 +815,8 @@ function lampSheet(l){
       :`<p class="kosong">Belum diisi lewat form LPJ.</p>`;
   }else{
     let th;
-    if(l.jenis==="kasA") th=`<tr><th colspan="5">${esc(l.tajuk||"")}</th></tr><tr><th>No</th><th>Sumber Dana</th><th>Pemasukan</th><th>Keterangan</th><th>Bukti/Nota</th></tr>`;
+    if(l.jenis==="kasC") th=(Array.isArray(l.tajuk)?l.tajuk:[l.judul]).map((t,i)=>`<tr><th colspan="6" style="${i?"font-weight:400":""}">${esc(t)}</th></tr>`).join("")+`<tr><th style="background:#9DC3E6;color:#000">No</th><th style="background:#9DC3E6;color:#000">Tanggal</th><th style="background:#9DC3E6;color:#000">Keterangan</th><th style="background:#9DC3E6;color:#000">Pemasukan</th><th style="background:#9DC3E6;color:#000">Pengeluaran</th><th style="background:#9DC3E6;color:#000">Bukti/Nota</th></tr>`;
+    else if(l.jenis==="kasA") th=`<tr><th colspan="5">${esc(l.tajuk||"")}</th></tr><tr><th>No</th><th>Sumber Dana</th><th>Pemasukan</th><th>Keterangan</th><th>Bukti/Nota</th></tr>`;
     else if(l.jenis==="kasB") th=`<tr><th rowspan="2">No</th><th rowspan="2">Waktu</th><th colspan="2">Pemasukan</th><th colspan="2">Pengeluaran</th><th rowspan="2">Nota atau Kwitansi</th></tr><tr><th>Jumlah</th><th>Ket</th><th>Jumlah</th><th>Ket</th></tr>`;
     else if(l.jenis==="kasWajib") th=`<tr><th colspan="${kol.length+1}">${esc(l.tajuk||String(l.judul||"").toUpperCase())}</th></tr><tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
     else th=`<tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
@@ -851,7 +852,10 @@ function lampSheet(l){
     if(kas&&b.length){
       const n=v=>Number(String(v??"").replace(/[^\d-]/g,""))||0;
       const m=b.reduce((s,x)=>s+n(x.masuk),0), k=b.reduce((s,x)=>s+n(x.keluar),0);
-      tot=l.jenis==="kasA"
+      tot=l.jenis==="kasC"
+        ?`<tr ${rvAttr("lamp:jumlah","Baris TOTAL")}><td colspan="3" class="c" style="background:#9DC3E6;color:#000"><b>TOTAL</b></td><td class="r" style="background:#9DC3E6;color:#000"><b>${rp(m)}</b></td><td class="r" style="background:#9DC3E6;color:#000"><b>${rp(k)}</b></td><td></td></tr>
+          <tr ${rvAttr("lamp:saldo","Baris SISA")}><td colspan="3" class="c" style="background:#9DC3E6;color:#000"><b>SISA</b></td><td colspan="2" class="r" style="background:#9DC3E6;color:#000"><b>${rp(m-k)}</b></td><td></td></tr>`
+        :l.jenis==="kasA"
         ?`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(m)}</b></td><td colspan="2"></td></tr>`
         :`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(m)}</b></td><td></td><td class="r"><b>${rp(k)}</b></td><td colspan="2"></td></tr>
           <tr ${rvAttr("lamp:saldo","Baris Saldo Akhir")}><td colspan="2"><b>Saldo Akhir</b></td><td colspan="5"><b>${rp(m-k)}</b></td></tr>`;
