@@ -775,7 +775,7 @@ function keuSheet(p){
     if(r===0) tr+=`<td class="c" rowspan="${n}">1</td><td rowspan="${n}">${esc(k.judulKeg)}</td><td rowspan="${n}">${(k.sumberTeks&&k.sumberTeks.length?k.sumberTeks:["-"]).map(s=>`<p>${esc(s)}</p>`).join("")}</td><td class="r" rowspan="${n}">${rp(k.akhir)}</td>`;
     if(!x){tr+=`<td class="kosong">(belum ada item)</td><td></td>`}
     else{
-      const ket=(x.ket||[]).map((l,i,a)=>`<p class="${x.dibulatkan&&i===a.length-1?"bul":""}">${esc(l)}</p>`).join("");
+      const ket=(x.ket||[]).map((l,i,a)=>`<p class="${x.dibulatkan&&/^\*Dibulatkan/.test(l)?"bul":""}">${esc(l)}</p>`).join("");
       tr+=`<td class="ket">${ket}</td>`;
       if(x.ii===0){const nt=(p.nota||[])[x.ni]||{};tr+=`<td class="nota" rowspan="${span[x.ni]}"><div class="toko">${esc(nt.toko||"")}</div>${img(nt.img,"Nota "+(x.ni+1))}</td>`}
     }
