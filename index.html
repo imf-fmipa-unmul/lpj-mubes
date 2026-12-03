@@ -821,12 +821,16 @@ function lampSheet(l){
     else th=`<tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
     const nCol=1+kol.length+(kas?1:0);
     if(l.jenis==="kasWajib"&&b.length){        // kas wajib bulanan: baris berisi Nama saja = judul divisi
-      const kel=x=>String(x[kol[0][0]]??"").trim()&&kol.slice(1).every(k=>!String(x[k[0]]??"").trim());
+      const kel=x=>!!x._k, WK={tf:"#F8CBAD",cash:"#C6E0B4",belum:"#FF0000",judul:"#66FFFF"}, BL=["apr","mei","agu","sep","okt","nov"];
+      const wr=(x,k)=>BL.includes(k)?(String(x[k]??"").trim()?(x._w&&x._w[k]==="cash"?WK.cash:WK.tf):WK.belum):k==="tf"?WK.tf:k==="cash"?WK.cash:"";
+      const bg=(x,k)=>{const w=wr(x,k);return w?` style="background:${w};color:#000"`:""};
       const n=v=>Number(String(v??"").replace(/[^\d-]/g,""))||0, j=k=>b.reduce((s,x)=>s+(kel(x)?0:n(x[k])),0);
       let no=0;
-      const isiW=b.map((x,i)=>kel(x)?`<tr class="bln"><th colspan="${nCol}" style="text-align:left">${esc(x[kol[0][0]])}</th></tr>`
-        :`<tr ${rvAttr("lamp:row:"+i,"Baris "+(++no)+": "+(x.nama||""))}><td class="c">${no}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}</tr>`).join("");
-      const totW=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="8"><b>Jumlah</b></td><td class="r"><b>${rp(j("total"))}</b></td><td class="r"><b>${rp(j("tf"))}</b></td><td class="r"><b>${rp(j("cash"))}</b></td></tr>`;
+      const isiW=b.map((x,i)=>kel(x)?`<tr><th colspan="${nCol}" style="text-align:left;background:${WK.judul};color:#000">${esc(x[kol[0][0]])}</th></tr>`
+        :`<tr ${rvAttr("lamp:row:"+i,"Baris "+(++no)+": "+(x.nama||""))}><td class="c">${no}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}${bg(x,k[0])}>${nilai(x,k[0])}</td>`).join("")}</tr>`).join("");
+      const totW=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="8"><b>Jumlah</b></td><td class="r"><b>${rp(j("total"))}</b></td><td class="r"><b>${rp(j("tf"))}</b></td><td class="r"><b>${rp(j("cash"))}</b></td></tr>
+        <tr><td colspan="2">Keterangan warna</td><td style="background:${WK.tf};color:#000">TF</td><td style="background:${WK.cash};color:#000">Cash</td><td style="background:${WK.belum};color:#000">Belum bayar</td><td colspan="6"></td></tr>`;
+      th=th.replace(/<tr><th>No<\/th>[\s\S]*$/,`<tr>${["No"].concat(kol.map(k=>k[1])).map(h=>`<th style="background:${WK.judul};color:#000">${esc(h)}</th>`).join("")}</tr>`);
       return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${th}${isiW}${totW}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
     }
