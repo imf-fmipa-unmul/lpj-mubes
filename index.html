@@ -815,9 +815,25 @@ function lampKwu(l){
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
+/* Lampiran KWU format HMGF (meniru Word): No, Kegiatan, Sumber Dana, Keuntungan digabung per kelompok;
+   Pengeluaran (barang) & Keterangan per baris; foto bukti digabung ke bawah sampai foto berikutnya */
+function lampKwuB(l){
+  const b=l.baris||[], kr=revOf(l.id), n=v=>Number(String(v??"").replace(/[^\d-]/g,""))||0;
+  const grup=[];let g=null;b.forEach((x,i)=>{if(!g||String(x.kegiatan||"").trim()){g={keg:String(x.kegiatan||"").trim(),idx:[]};grup.push(g)}g.idx.push(i)});
+  const rb={};grup.forEach(g=>{let a=-1;g.idx.forEach(i=>{if(b[i].img){a=i;rb[i]=1}else if(a>=0)rb[a]++})});
+  let h=`<tr><th colspan="7">${(Array.isArray(l.tajuk)?l.tajuk:[l.judul]).map(esc).join("<br>")}</th></tr><tr><th>No.</th><th>Nama Kegiatan</th><th>Sumber Dana</th><th>Pengeluaran</th><th>Keuntungan</th><th>Keterangan</th><th>Bukti/Nota</th></tr>`,tutup=0;
+  if(!b.length)h+=`<tr><td colspan="7" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
+  grup.forEach((g,gi)=>{const r=g.idx.map(i=>b[i]),sb=r.map(x=>String(x.sumber||"").trim()).filter(Boolean),ada=r.some(x=>String(x.untung??"").trim()),un=r.reduce((s,x)=>s+n(x.untung),0),m=g.idx.length;
+    g.idx.forEach((i,k)=>{const x=b[i];let bk="";
+      if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
+      h+=`<tr style="height:1.7em" ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.barang||g.keg||""))}>${k?"":`<td class="c" rowspan="${m}">${gi+1}.</td><td class="c" rowspan="${m}">${esc(g.keg)}</td><td rowspan="${m}">${sb.map(esc).join("<br>")}</td>`}<td>${esc(x.barang||"")||"&nbsp;"}</td>${k?"":`<td class="r" rowspan="${m}">${ada?rp(un):""}</td>`}<td>${esc(x.ket||"")}</td>${bk}</tr>`})});
+  return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp">${h}</table></div>
+    ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
+}
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
+  if(l.jenis==="kwuB") return lampKwuB(l);
   const uangK=new Set(["masuk","keluar","total","tf","cash"]);
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
   const kr=revOf(l.id);
