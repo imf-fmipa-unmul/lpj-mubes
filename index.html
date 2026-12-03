@@ -755,7 +755,7 @@ function lpjSheet(p){
   const ev=p.ev||{};
   const kosong=`<span class="kosong">Belum diisi</span>`;
   const evRow=(k,lab,s)=>row("ev:"+k,lab,`<td class="l">${lab}</td><td class="just">${paraKaya(s)||kosong}</td>`);
-  const dok=(p.dok||[]).length?`<div class="dok">${p.dok.map((f,i)=>`<figure>${img(f.img,f.cap||"Dokumentasi "+(i+1))}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:""}</figure>`).join("")}</div>`:kosong;
+  const dok=p.dokTeks?`<p style="text-align:center;margin:4px 0">${esc(p.dokTeks)}</p>`:(p.dok||[]).length?`<div class="dok">${p.dok.map((f,i)=>`<figure>${img(f.img,f.cap||"Dokumentasi "+(i+1))}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:""}</figure>`).join("")}</div>`:kosong;
   const kop=`<p class="kop">${esc(p.subbab)}&nbsp;&nbsp;&nbsp;${esc(p.jabatan)}</p>`+(p.pj||[]).map(o=>`<div class="ppl"><span>${esc(o.jabatan||"")}</span><span>:</span><span>${esc(o.nama||"")}</span></div>`).join("");
   return `<article class="sheet doc">${kop}<table class="lpjt">
     ${row("judul","Judul proker",`<th colspan="2">${esc(p.judul)}</th>`,"hd")}${rows}
