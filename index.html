@@ -915,7 +915,7 @@ function lampKwuC(l){
     if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
     h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.nama||g.kegiatan||""))}>${k?"":`<td class="c" rowspan="${n}">${gi+1}</td><td class="c" rowspan="${n}">${esc(g.kegiatan)}</td>`}<td>${esc(x.nama||"")||"&nbsp;"}</td>${k?"":`<td rowspan="${n}">${sb.split("\n").map(esc).join("<br>")}</td>`}<td class="r">${uang(hh.keluar)}</td><td class="r">${uang(hh.kotor)}</td><td class="r">${uang(hh.untung)}</td><td>${hh.ket.map(esc).join("<br>")}</td>${bk}</tr>`})});
   h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="3" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(R.sumber)}</b></td><td class="r"><b>${rp(R.keluar)}</b></td><td class="r"><b>${rp(R.kotor)}</b></td><td class="r"><b>${rp(R.untung)}</b></td><td colspan="2"></td></tr>
-    <tr ${rvAttr("lamp:saldo","Baris Sisa Dana")}><td colspan="3" class="c"><b>Sisa Dana</b></td><td class="r"><b>${rp(R.sisa)}</b></td><td colspan="5"></td></tr>`;
+    <tr ${rvAttr("lamp:saldo","Baris Sisa Dana")}><td colspan="3" class="c"><b>Sisa Dana</b></td><td colspan="2" class="r"><b>${rp(R.sisa)}</b></td><td colspan="4"></td></tr>`;
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
