@@ -842,6 +842,13 @@ function naikImf(n){
   h+=`<tr ${rvAttr("lamp:naik","Baris Jumlah Naik IMF")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(jml)}</b></td><td></td></tr>`;
   return `<div class="tw" style="margin-top:16px"><table class="lmp" style="font-size:12px;min-width:0;width:auto">${h}</table></div>`;
 }
+/* bagian tambahan lampiran (mis. Inventaris 2, Pengadaan, Dokumentasi, Link QR): judul + tabel / foto / teks */
+function lampBagian(l){
+  return l.bagian.map((s,si)=>`<div style="margin-top:18px">${s.judul?`<p style="margin:0 0 4px"><b>${esc(s.judul)}</b></p>`:""}`
+    +(s.kolom&&s.kolom.length?`<div class="tw"><table class="lmp"><tr>${s.kolom.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${(s.isi||[]).map((r,ri)=>`<tr ${rvAttr("lamp:b"+si+":"+ri,(s.judul||"Bagian")+" baris "+(ri+1))}>${s.kolom.map((k,c)=>`<td${c===0&&/^no\.?$/i.test(k)?' class="c"':""}>${esc(r[c]??"")}</td>`).join("")}</tr>`).join("")}</table></div>`:"")
+    +(s.gambar&&s.gambar.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0">${s.gambar.map((g,i)=>`<figure style="margin:0;flex:1 1 45%;max-width:48%" ${rvAttr("lamp:b"+si+":img:"+i,(s.judul||"Foto")+" "+(i+1),"gbr")}>${img(g,(s.judul||"Foto")+" "+(i+1))}</figure>`).join("")}</div>`:"")
+    +(s.teks||[]).map(t=>/^https?:\S+$/i.test(t)?`<p style="margin:0;word-break:break-all"><a href="${esc(t)}" target="_blank" rel="noopener">${esc(t)}</a></p>`:`<p style="margin:0">${esc(t)}</p>`).join("")+`</div>`).join("");
+}
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
@@ -906,8 +913,9 @@ function lampSheet(l){
         :`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(m)}</b></td><td></td><td class="r"><b>${rp(k)}</b></td><td colspan="2"></td></tr>
           <tr ${rvAttr("lamp:saldo","Baris Saldo Akhir")}><td colspan="2"><b>Saldo Akhir</b></td><td colspan="5"><b>${rp(m-k)}</b></td></tr>`;
     }
-    isi=`<div class="tw"><table class="lmp">${th}${isiB}${tot}</table></div>`;
+    isi=(l.judulUtama?`<p style="margin:0 0 4px"><b>${esc(l.judulUtama)}</b></p>`:"")+`<div class="tw"><table class="lmp">${th}${isiB}${tot}</table></div>`;
   }
+  if(l.mode!=="docs"&&Array.isArray(l.bagian)) isi+=lampBagian(l);
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div>${isi}${l.naikImf?naikImf(l.naik):""}
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
