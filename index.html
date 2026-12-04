@@ -851,10 +851,79 @@ function lampBagian(l){
     +(s.gambar&&s.gambar.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0">${s.gambar.map((g,i)=>`<figure style="margin:0;flex:1 1 45%;max-width:48%" ${rvAttr("lamp:b"+si+":img:"+i,(s.judul||"Foto")+" "+(i+1),"gbr")}>${img(g,(s.judul||"Foto")+" "+(i+1))}</figure>`).join("")}</div>`:"")
     +(s.teks||[]).map(t=>/^https?:\S+$/i.test(t)?`<p style="margin:0;word-break:break-all"><a href="${esc(t)}" target="_blank" rel="noopener">${esc(t)}</a></p>`:`<p style="margin:0">${esc(t)}</p>`).join("")+`</div>`).join("");
 }
+/* laporan KWU format "Commercium" (4.1 HIMAFI): kegiatan induk (kolom kegiatan, diisi di baris pertama) berisi beberapa
+   sub-kegiatan (nama), satu baris per sub-kegiatan. Sumber Dana satu kotak per induk. Pendapatan Kotor = jumlah hasil di
+   Keterangan (otomatis bila ada hitungan "Rp5.000 × 22"); Keuntungan = Pendapatan Kotor − Pengeluaran. */
+const KOLOM_KWUC_ = [["kegiatan", "Nama Kegiatan"], ["nama", "Sub-kegiatan"], ["sumber", "Sumber Dana"], ["keluar", "Pengeluaran"], ["kotor", "Pendapatan Kotor"], ["untung", "Keuntungan"], ["ket", "Keterangan"]];
+function angkaRp_(s){
+  const m = String(s == null ? "" : s).replace(/\s/g, "").match(/^(?:Rp\.?)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$/i);
+  return m ? Number(m[1].replace(/\./g, "")) + (m[2] ? Number("0." + m[2]) : 0) : null;
+}
+function fmtRpKwu_(n){ return "Rp" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function hitungKetKwu_(teks){
+  let total = 0, ada = false;
+  const baris = String(teks == null ? "" : teks).split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.*?)(Rp\.?\s?[\d.]+(?:,\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*([A-Za-z]*)\s*(?:=.*)?$/i);
+    if (m) {
+      const h = angkaRp_(m[2]), q = Number(m[3].replace(",", "."));
+      if (h != null && isFinite(q)) { const r = Math.round(h * q); total += r; ada = true;
+        return m[1] + fmtRpKwu_(h) + " × " + m[3] + (m[4] ? " " + m[4] : "") + " = " + fmtRpKwu_(r); }
+    }
+    const e = l.match(/=\s*(Rp\.?\s?[\d.]+(?:,\d+)?)\s*$/i) || l.match(/^(Rp\.?\s?[\d.]+(?:,\d+)?)$/i);
+    if (e) { const v = angkaRp_(e[1]); if (v != null) { total += v; ada = true; } }
+    return l;
+  });
+  return {baris: baris, total: total, ada: ada};
+}
+const nKwu_ = v => { const s = String(v == null ? "" : v).trim(); return s ? (Number(s.replace(/[^\d-]/g, "")) || 0) : null; };
+function hitungKwuC_(b){
+  const k = hitungKetKwu_(b && b.ket), keluar = nKwu_(b && b.keluar), kotor = k.ada ? k.total : nKwu_(b && b.kotor);
+  const oto = kotor != null || keluar != null;
+  return {ket: k.baris, kotorOto: k.ada, kotor: kotor, keluar: keluar, untungOto: oto, untung: oto ? (kotor || 0) - (keluar || 0) : nKwu_(b && b.untung)};
+}
+function sumberKwuC_(baris, g){ return g.idx.map(i => String(baris[i].sumber || "").trim()).filter(Boolean).join("\n"); }
+function jumlahSumberKwu_(teks){ let s = 0; (String(teks || "").match(/Rp\.?\s?[\d.]+(?:,\d+)?/gi) || []).forEach(m => { const v = angkaRp_(m); if (v != null) s += v; }); return s; }
+function rekapKwuC_(baris){
+  baris = baris || [];
+  const grup = kelompokKwu_(baris), hit = baris.map(hitungKwuC_);
+  let sumber = 0, keluar = 0, kotor = 0, untung = 0;
+  grup.forEach(g => { sumber += jumlahSumberKwu_(sumberKwuC_(baris, g)); });
+  hit.forEach(h => { keluar += h.keluar || 0; kotor += h.kotor || 0; untung += h.untung || 0; });
+  return {grup: grup, hit: hit, sumber: sumber, keluar: keluar, kotor: kotor, untung: untung, sisa: sumber + untung};
+}
+function kelompokKwu_(baris){
+  const grup = []; let g = null;
+  (baris || []).forEach((b, i) => { if(!g || String(b.kegiatan || "").trim()){ g = {kegiatan: String(b.kegiatan || "").trim(), idx: []}; grup.push(g); } g.idx.push(i); });
+  return grup;
+}
+function rentangBukti_(baris, ada){
+  const out = {}; let a = -1;
+  (baris || []).forEach((b, i) => { if(ada(b)){ a = i; out[i] = 1; } else if(a >= 0) out[a]++; });
+  return out;   // indeks baris berfoto → jumlah baris yang dicakup
+}
+function rentangBuktiGrup_(baris, ada){
+  const out = {};
+  kelompokKwu_(baris).forEach(g => { const sub = rentangBukti_(g.idx.map(i => baris[i]), ada); Object.keys(sub).forEach(k => out[g.idx[k]] = sub[k]); });
+  return out;
+}
+/* Lampiran KWU format Commercium (4.1 HIMAFI): Pendapatan Kotor & Keuntungan dihitung otomatis (sama dengan form & Docs) */
+function lampKwuC(l){
+  const b=l.baris||[], kr=revOf(l.id), R=rekapKwuC_(b), rb=rentangBuktiGrup_(b,x=>!!x.img), uang=v=>v==null?"":rp(v), Y=' style="background:#FFFF00;color:#000"';
+  let h=`<tr><th${Y}>No.</th><th colspan="2"${Y}>Nama Kegiatan</th><th${Y}>Sumber Dana</th><th${Y}>Pengeluaran</th><th${Y}>Pendapatan Kotor</th><th${Y}>Keuntungan</th><th${Y}>Keterangan</th><th${Y}>Bukti/Nota</th></tr>`,tutup=0;
+  if(!b.length)h+=`<tr><td colspan="9" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
+  R.grup.forEach((g,gi)=>{const n=g.idx.length,sb=sumberKwuC_(b,g);g.idx.forEach((i,k)=>{const x=b[i],hh=R.hit[i];let bk="";
+    if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
+    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.nama||g.kegiatan||""))}>${k?"":`<td class="c" rowspan="${n}">${gi+1}</td><td class="c" rowspan="${n}">${esc(g.kegiatan)}</td>`}<td>${esc(x.nama||"")||"&nbsp;"}</td>${k?"":`<td rowspan="${n}">${sb.split("\n").map(esc).join("<br>")}</td>`}<td class="r">${uang(hh.keluar)}</td><td class="r">${uang(hh.kotor)}</td><td class="r">${uang(hh.untung)}</td><td>${hh.ket.map(esc).join("<br>")}</td>${bk}</tr>`})});
+  h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="3" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(R.sumber)}</b></td><td class="r"><b>${rp(R.keluar)}</b></td><td class="r"><b>${rp(R.kotor)}</b></td><td class="r"><b>${rp(R.untung)}</b></td><td colspan="2"></td></tr>
+    <tr ${rvAttr("lamp:saldo","Baris Sisa Dana")}><td colspan="3" class="c"><b>Sisa Dana</b></td><td class="r"><b>${rp(R.sisa)}</b></td><td colspan="5"></td></tr>`;
+  return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
+    ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
+}
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
   if(l.jenis==="kwuB") return lampKwuB(l);
+  if(l.jenis==="kwuC") return lampKwuC(l);
   const uangK=new Set(["masuk","keluar","total","tf","cash"]);
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
   const kr=revOf(l.id);
