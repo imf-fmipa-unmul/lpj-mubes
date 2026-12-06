@@ -749,6 +749,11 @@ function img(src,alt){
   return src?`<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=pic>Foto tidak bisa dimuat</div>'">`:`<div class="pic">Foto tidak tersedia</div>`;
 }
 
+/* semua foto satu sel bukti (foto utama + imgLain), ditumpuk ke bawah */
+function imgs(o,alt){
+  const a=o?[o.img].concat(o.imgLain||[]).filter(Boolean):[];
+  return a.map((s,k)=>`<div${k?' style="margin-top:4px"':""}>${img(s,alt+(k?" ("+(k+1)+")":""))}</div>`).join("");
+}
 function lpjSheet(p){
   const row=(k,label,inner,extra)=>`<tr ${rvAttr(k,label,extra)}>${inner}</tr>`+rvNotesRow(k,2);
   const rows=p.isi.map(([lab,vals],i)=>row("isi:"+i,lab,`<td class="l">${esc(lab)}</td><td class="just">${vals.map(paraIsi).join("")}</td>`,"tengah")).join("");
@@ -777,7 +782,7 @@ function keuSheet(p){
     else{
       const ket=(x.ket||[]).map((l,i,a)=>`<p class="${x.dibulatkan&&/^\*Dibulatkan/.test(l)?"bul":""}">${esc(l)}</p>`).join("");
       tr+=`<td class="ket">${ket}</td>`;
-      if(x.ii===0){const nt=(p.nota||[])[x.ni]||{};tr+=`<td class="nota" rowspan="${span[x.ni]}"><div class="toko">${esc(nt.toko||"")}</div>${img(nt.img,"Nota "+(x.ni+1))}</td>`}
+      if(x.ii===0){const nt=(p.nota||[])[x.ni]||{};tr+=`<td class="nota" rowspan="${span[x.ni]}"><div class="toko">${esc(nt.toko||"")}</div>${nt.img?imgs(nt,"Nota "+(x.ni+1)):img(null,"")}</td>`}
     }
     body+=x?`<tr ${rvAttr("keu:item:"+r,"Item "+(r+1)+": "+(x.nama||"(tanpa nama)"))}>${tr}</tr>`:`<tr>${tr}</tr>`;
   }
@@ -808,7 +813,7 @@ function lampKwu(l){
   let h=`<tr><th${Y}>No.</th><th colspan="2"${Y}>Nama Kegiatan</th><th${Y}>Sumber Dana</th><th${Y}>Keuntungan</th><th${Y}>Pengeluaran</th><th${Y}>Bukti/Nota</th></tr>`,tutup=0;
   if(!b.length)h+=`<tr><td colspan="7" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
   grup.forEach((g,gi)=>g.idx.forEach((i,k)=>{const x=b[i];let bk="";
-    if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
+    if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${imgs(x,"Bukti "+(i+1))}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
     h+=`<tr style="height:1.7em" ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.nama||""))}>${k?"":`<td class="c" rowspan="${g.idx.length}">${gi+1}</td><td class="c" rowspan="${g.idx.length}">${esc(g.keg)}</td>`}<td>${esc(x.nama||"")||"&nbsp;"}</td><td>${esc(x.sumber||"")}${x.sumber&&u(x.modal)?"<br>":""}<span style="float:right">${u(x.modal)}</span></td><td class="r">${u(x.untung)}</td><td class="r">${u(x.keluar)}</td>${bk}</tr>`}));
   if(b.length)h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="3" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(j("modal"))}</b></td><td class="r"><b>${rp(j("untung"))}</b></td><td class="r"><b>${rp(j("keluar"))}</b></td><td></td></tr>
     <tr ${rvAttr("lamp:saldo","Baris Sisa Dana")}><td colspan="4" class="c"><b>Sisa Dana</b></td><td class="r"><b>${rp(j("untung")-j("keluar"))}</b></td><td colspan="2"></td></tr>`;
@@ -825,7 +830,7 @@ function lampKwuB(l){
   if(!b.length)h+=`<tr><td colspan="7" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
   grup.forEach((g,gi)=>{const r=g.idx.map(i=>b[i]),sb=r.map(x=>String(x.sumber||"").trim()).filter(Boolean),ada=r.some(x=>String(x.untung??"").trim()),un=r.reduce((s,x)=>s+n(x.untung),0),m=g.idx.length;
     g.idx.forEach((i,k)=>{const x=b[i];let bk="";
-      if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
+      if(rb[i]){bk=`<td class="c" rowspan="${rb[i]}">${imgs(x,"Bukti "+(i+1))}</td>`;tutup=rb[i]-1}else if(tutup>0)tutup--;else bk="<td></td>";
       h+=`<tr style="height:1.7em" ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.barang||g.keg||""))}>${k?"":`<td class="c" rowspan="${m}">${gi+1}.</td><td class="c" rowspan="${m}">${esc(g.keg)}</td><td rowspan="${m}">${sb.map(esc).join("<br>")}</td>`}<td>${esc(x.barang||"")||"&nbsp;"}</td>${k?"":`<td class="r" rowspan="${m}">${ada?rp(un):""}</td>`}<td>${esc(x.ket||"")}</td>${bk}</tr>`})});
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
@@ -924,8 +929,8 @@ function lampKwuC(l){
   const b=l.baris||[], kr=revOf(l.id), R=rekapKwuC_(b,x=>!!x.img), uang=v=>v==null?"":rp(v), br=v=>String(v||"").trim().split("\n").map(esc).join("<br>"), Y=' style="background:#FFFF00;color:#000"', M=' style="vertical-align:middle"';
   let h=`<tr>${["No.","Nama Kegiatan","Sumber Dana","Pengeluaran","Pendapatan Kotor","Keuntungan","Keterangan","Bukti/Nota"].map(k=>`<th${Y}>${k}</th>`).join("")}</tr>`;
   if(!b.length)h+=`<tr><td colspan="8" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
-  R.grup.forEach((g,gi)=>{const n=g.idx.length,f=g.fi>=0?b[g.fi].img:null;g.idx.forEach((i,k)=>{const x=b[i],hh=R.hit[i];
-    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.nama||""))}>${k?"":`<td class="c" rowspan="${n}"${M}>${gi+1}</td>`}<td${M}>${esc(x.nama||"")||"&nbsp;"}</td><td${M}>${br(x.sumber)}</td><td${M}>${br(x.barang)}</td><td class="r"${M}>${uang(hh.kotor)}</td><td class="r"${M}>${uang(hh.untung)}</td><td${M}>${hh.ket.map(esc).join("<br>")}</td>${k?"":`<td class="c" rowspan="${n}"${M}>${f?img(f,"Bukti "+(gi+1)):""}${g.bukti?`<div>${br(g.bukti)}</div>`:""}</td>`}</tr>`})});
+  R.grup.forEach((g,gi)=>{const n=g.idx.length,f=g.fi>=0?b[g.fi]:null;g.idx.forEach((i,k)=>{const x=b[i],hh=R.hit[i];
+    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.nama||""))}>${k?"":`<td class="c" rowspan="${n}"${M}>${gi+1}</td>`}<td${M}>${esc(x.nama||"")||"&nbsp;"}</td><td${M}>${br(x.sumber)}</td><td${M}>${br(x.barang)}</td><td class="r"${M}>${uang(hh.kotor)}</td><td class="r"${M}>${uang(hh.untung)}</td><td${M}>${hh.ket.map(esc).join("<br>")}</td>${k?"":`<td class="c" rowspan="${n}"${M}>${f?imgs(f,"Bukti "+(gi+1)):""}${g.bukti?`<div>${br(g.bukti)}</div>`:""}</td>`}</tr>`})});
   h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="5" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(R.untung)}</b></td><td colspan="2"></td></tr>`;
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
@@ -951,7 +956,7 @@ function lampKwuD(l){
   let h=`<tr>${["No.","Nama Kegiatan","Pemasukan","Pengeluaran","Keuntungan","Keterangan","Bukti/Nota"].map(k=>`<th${Y}>${k}</th>`).join("")}</tr>`;
   if(!b.length)h+=`<tr><td colspan="7" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
   b.forEach((x,i)=>{const kg=awalKeg[i],bg=awalBukti[i];
-    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(x.ket?": "+x.ket:""))}><td class="c" style="${M}">${i+1}</td>${kg?`<td class="c" rowspan="${kg.idx.length}" style="${M}font-weight:700">${esc(kg.kegiatan)}</td>`:""}<td class="r" style="${M}">${uang(x.masuk)}</td><td class="r" style="${M}">${uang(x.keluar)}</td><td class="r" style="${M}">${uang(x.untung)}</td><td style="${M}">${esc(x.ket||"")}</td>${bg?`<td class="c" rowspan="${bg.idx.length}" style="${M}">${bg.fi>=0?img(b[bg.fi].img,"Bukti "+(i+1)):""}</td>`:""}</tr>`});
+    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(x.ket?": "+x.ket:""))}><td class="c" style="${M}">${i+1}</td>${kg?`<td class="c" rowspan="${kg.idx.length}" style="${M}font-weight:700">${esc(kg.kegiatan)}</td>`:""}<td class="r" style="${M}">${uang(x.masuk)}</td><td class="r" style="${M}">${uang(x.keluar)}</td><td class="r" style="${M}">${uang(x.untung)}</td><td style="${M}">${esc(x.ket||"")}</td>${bg?`<td class="c" rowspan="${bg.idx.length}" style="${M}">${bg.fi>=0?imgs(b[bg.fi],"Bukti "+(i+1)):""}</td>`:""}</tr>`});
   h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="4" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(R.untung)}</b></td><td></td><td></td></tr>`;
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
@@ -982,7 +987,7 @@ function lampSheet(l){
     else if(l.jenis==="kasWajib") th=`<tr><th colspan="${kol.length+1}">${esc(l.tajuk||String(l.judul||"").toUpperCase())}</th></tr><tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
     else th=`<tr><th>No</th>${kol.map(k=>`<th>${esc(k[1])}</th>`).join("")}</tr>`;
     const nCol=1+kol.length+(kas?1:0)+(l.jenis==="kasC"?1:0);
-    const fotoSel=(x,i)=>{const im=`<td class="c">${x.img?img(x.img,"Bukti "+(i+1)):""}</td>`;return l.jenis!=="kasC"?im:String(x.masuk??"").trim()?im+"<td></td>":"<td></td>"+im};   // kasC: bukti pemasukan / pengeluaran
+    const fotoSel=(x,i)=>{const im=`<td class="c">${imgs(x,"Bukti "+(i+1))}</td>`;return l.jenis!=="kasC"?im:String(x.masuk??"").trim()?im+"<td></td>":"<td></td>"+im};   // kasC: bukti pemasukan / pengeluaran
     if(l.jenis==="kasWajib"&&b.length){        // kas wajib bulanan: baris berisi Nama saja = judul divisi
       const kel=x=>!!x._k, WK={tf:"#F8CBAD",cash:"#C6E0B4",belum:"#FF0000",judul:"#66FFFF"}, BL=["apr","mei","agu","sep","okt","nov"];
       const wr=(x,k)=>BL.includes(k)?(String(x[k]??"").trim()?(x._w&&x._w[k]==="cash"?WK.cash:WK.tf):WK.belum):k==="tf"?WK.tf:k==="cash"?WK.cash:"";
@@ -1006,7 +1011,7 @@ function lampSheet(l){
       isiB=kb.grup.map(g=>{
         saldo+=g.masuk-g.keluar;
         return `<tr class="bln"><th colspan="${nCol}">${esc(g.judul)}</th></tr>`+g.idx.map(i=>{const x=b[i];no++;
-          return `<tr ${rvAttr("lamp:row:"+i,"Baris "+no+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${no}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}<td class="c">${x.img?img(x.img,"Bukti "+no):""}</td></tr>`}).join("")
+          return `<tr ${rvAttr("lamp:row:"+i,"Baris "+no+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${no}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}<td class="c">${imgs(x,"Bukti "+no)}</td></tr>`}).join("")
           +`<tr><th colspan="2">TOTAL</th><th colspan="2">${rp(g.masuk)}</th><th colspan="2">${rp(g.keluar)}</th><th>${rp(g.masuk-g.keluar)}</th></tr><tr><th colspan="6">${esc(l.judul)}</th><th>${rp(saldo)}</th></tr>`;
       }).join("");
     }
