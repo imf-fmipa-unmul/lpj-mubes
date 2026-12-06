@@ -842,12 +842,21 @@ function naikImf(n){
   h+=`<tr ${rvAttr("lamp:naik","Baris Jumlah Naik IMF")}><td colspan="2"><b>Jumlah</b></td><td class="r"><b>${rp(jml)}</b></td><td></td></tr>`;
   return `<div class="tw" style="margin-top:16px"><table class="lmp" style="font-size:12px;min-width:0;width:auto">${h}</table></div>`;
 }
+/* sel digabung tabel bagian: gabung = [[baris, kolom, jml baris, jml kolom]], baris 0 = judul kolom.
+   (r,c) → "" (biasa), " rowspan/colspan" (awal gabungan), atau null (tertutup gabungan) */
+function petaGabung(s){
+  const awal={},tutup=new Set();
+  (s.gabung||[]).forEach(m=>{awal[m[0]+":"+m[1]]=m;for(let r=m[0];r<m[0]+m[2];r++)for(let c=m[1];c<m[1]+m[3];c++)if(r!==m[0]||c!==m[1])tutup.add(r+":"+c)});
+  return (r,c)=>{if(tutup.has(r+":"+c))return null;const m=awal[r+":"+c];return m?(m[2]>1?` rowspan="${m[2]}"`:"")+(m[3]>1?` colspan="${m[3]}"`:""):""};
+}
 /* bagian tambahan lampiran (mis. Inventaris 2, Pengadaan, Dokumentasi, Link QR): judul + tabel / foto / teks */
 function lampBagian(l){
   return l.bagian.map((s,si)=>`<div style="margin-top:18px">${s.judul?`<p style="margin:0 0 4px"><b>${esc(s.judul)}</b></p>`:""}`
     +(s.kolom&&s.kolom.length?(()=>{const xl=s.gaya==="excel",bg=w=>w?`background:${w};color:#000;`:"",jl=(s.lebar||[]).reduce((a,v)=>a+v,0);
       const cg=s.lebar&&s.lebar.length===s.kolom.length?`<colgroup>${s.lebar.map(v=>`<col style="width:${(100*v/jl).toFixed(1)}%">`).join("")}</colgroup>`:"";
-      return `<div class="tw"><table class="lmp"${xl?' style="font-family:Calibri,Carlito,sans-serif"':""}>${cg}<tr>${s.kolom.map((k,c)=>`<th style="${bg((s.warnaKolom||[])[c])}${xl?"font-weight:400;text-align:left":""}">${esc(k)}</th>`).join("")}</tr>${(s.isi||[]).map((r,ri)=>`<tr ${rvAttr("lamp:b"+si+":"+ri,(s.judul||"Bagian")+" baris "+(ri+1))}>${s.kolom.map((k,c)=>`<td style="${bg(((s.warna||[])[ri]||[])[c])}"${!xl&&c===0&&/^no\.?$/i.test(k)?' class="c"':""}>${esc(r[c]??"")}</td>`).join("")}</tr>`).join("")}</table></div>`})():"")
+      const gp=petaGabung(s),rataCss={l:"left",c:"center",r:"right"};
+      return `<div class="tw"><table class="lmp"${xl?' style="font-family:Calibri,Carlito,sans-serif"':""}>${cg}<tr>${s.kolom.map((k,c)=>{const g=gp(0,c);return g===null?"":`<th${g} style="${bg((s.warnaKolom||[])[c])}${xl?"font-weight:400;text-align:left":""}">${esc(k)}</th>`}).join("")}</tr>${(s.isi||[]).map((r,ri)=>`<tr ${rvAttr("lamp:b"+si+":"+ri,(s.judul||"Bagian")+" baris "+(ri+1))}>${s.kolom.map((k,c)=>{const g=gp(ri+1,c);if(g===null)return "";const rt=(s.rata||[])[c],tb=((s.tebal||[])[ri]||[])[c];
+        return `<td${g} style="${bg(((s.warna||[])[ri]||[])[c])}${rt?"text-align:"+rataCss[rt]+";":""}${tb?"font-weight:700;":""}${g?"vertical-align:middle;":""}"${!xl&&!rt&&c===0&&/^no\.?$/i.test(k)?' class="c"':""}>${esc(r[c]??"")}</td>`}).join("")}</tr>`).join("")}</table></div>`})():"")
     +(s.gambar&&s.gambar.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0">${s.gambar.map((g,i)=>`<figure style="margin:0;flex:1 1 45%;max-width:48%" ${rvAttr("lamp:b"+si+":img:"+i,(s.judul||"Foto")+" "+(i+1),"gbr")}>${img(g,(s.judul||"Foto")+" "+(i+1))}</figure>`).join("")}</div>`:"")
     +(s.teks||[]).map(t=>/^https?:\S+$/i.test(t)?`<p style="margin:0;word-break:break-all"><a href="${esc(t)}" target="_blank" rel="noopener">${esc(t)}</a></p>`:`<p style="margin:0">${esc(t)}</p>`).join("")+`</div>`).join("");
 }
@@ -925,7 +934,7 @@ function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
   if(l.jenis==="kwuB") return lampKwuB(l);
-  if(l.jenis==="kwuC") return lampKwuC(l);
+  if(l.jenis==="kwuC"&&((l.baris||[]).length||!Array.isArray(l.bagian)||!l.bagian.length)) return lampKwuC(l);   // tabel persis Excel (bagian) dibaca lewat jalur umum
   const uangK=new Set(["masuk","keluar","total","tf","cash"]);
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
   const kr=revOf(l.id);
