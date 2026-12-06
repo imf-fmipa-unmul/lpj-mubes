@@ -958,7 +958,7 @@ function lampSheet(l){
       const totW=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="8"><b>Jumlah</b></td><td class="r"><b>${rp(j("total"))}</b></td><td class="r"><b>${rp(j("tf"))}</b></td><td class="r"><b>${rp(j("cash"))}</b></td></tr>
         <tr><td colspan="2">Keterangan warna</td><td style="background:${WK.tf};color:#000">TF</td><td style="background:${WK.cash};color:#000">Cash</td><td style="background:${WK.belum};color:#000">Belum bayar</td><td colspan="6"></td></tr>`;
       th=th.replace(/<tr><th>No<\/th>[\s\S]*$/,`<tr>${["No"].concat(kol.map(k=>k[1])).map(h=>`<th style="background:${WK.judul};color:#000">${esc(h)}</th>`).join("")}</tr>`);
-      return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${th}${isiW}${totW}</table></div>
+      return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${th}${isiW}${totW}</table></div>${l.naikImf?naikImf(l.naik):""}
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
     }
     const rows=b.length?b.map((x,i)=>`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(kol[0]&&x[kol[0][0]]?": "+x[kol[0][0]]:""))}><td class="c">${i+1}</td>${kol.map(k=>`<td${uangK.has(k[0])?' class="r"':""}>${nilai(x,k[0])}</td>`).join("")}${kas?fotoSel(x,i):""}</tr>`).join("")
