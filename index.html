@@ -930,10 +930,37 @@ function lampKwuC(l){
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
+/* laporan KWU format Excel bendahara KWU (4.1 HIMAFI, 6 Des): No | Nama Kegiatan | Pemasukan | Pengeluaran | Keuntungan |
+   Keterangan | Bukti/Nota, lalu baris Jumlah (tetap paling bawah, jumlah Keuntungan). Satu baris = satu catatan (modal,
+   pendapatan kotor, keuntungan, ...). Nama Kegiatan diisi di baris pertama kegiatan (kosong = sama dengan atas) dan digabung ke
+   bawah. Bukti/Nota = foto, satu kotak per kelompok bukti: kelompok baru dimulai di baris ber-"baru" atau di awal kegiatan. */
+const KOLOM_KWUD_ = [["kegiatan", "Nama Kegiatan"], ["masuk", "Pemasukan"], ["keluar", "Pengeluaran"], ["untung", "Keuntungan"], ["ket", "Keterangan"], ["baru", "Bukti baru"]];
+function rekapKwuD_(baris, ada){
+  baris = baris || [];
+  const keg = kelompokKwu_(baris), bukti = [];
+  keg.forEach(g => { let bg = null;
+    g.idx.forEach((i, j) => { const b = baris[i];
+      if(!bg || !j || String(b.baru == null ? "" : b.baru).trim()){ bg = {idx: [], fi: -1}; bukti.push(bg); }
+      bg.idx.push(i); if(bg.fi < 0 && ada && ada(b)) bg.fi = i; }); });
+  return {keg: keg, bukti: bukti, untung: baris.reduce((s, b) => s + (nKwu_(b.untung) || 0), 0)};
+}
+/* Lampiran KWU format Excel (4.1 HIMAFI): sama dengan form & Docs, baris Jumlah tetap paling bawah */
+function lampKwuD(l){
+  const b=l.baris||[], kr=revOf(l.id), R=rekapKwuD_(b,x=>!!x.img), Y=' style="background:#FFFF00;color:#000"', M="vertical-align:middle;", uang=v=>String(v??"").trim()?rp(v):"";
+  const awalKeg={},awalBukti={};R.keg.forEach(g=>awalKeg[g.idx[0]]=g);R.bukti.forEach(g=>awalBukti[g.idx[0]]=g);
+  let h=`<tr>${["No.","Nama Kegiatan","Pemasukan","Pengeluaran","Keuntungan","Keterangan","Bukti/Nota"].map(k=>`<th${Y}>${k}</th>`).join("")}</tr>`;
+  if(!b.length)h+=`<tr><td colspan="7" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
+  b.forEach((x,i)=>{const kg=awalKeg[i],bg=awalBukti[i];
+    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+(x.ket?": "+x.ket:""))}><td class="c" style="${M}">${i+1}</td>${kg?`<td class="c" rowspan="${kg.idx.length}" style="${M}font-weight:700">${esc(kg.kegiatan)}</td>`:""}<td class="r" style="${M}">${uang(x.masuk)}</td><td class="r" style="${M}">${uang(x.keluar)}</td><td class="r" style="${M}">${uang(x.untung)}</td><td style="${M}">${esc(x.ket||"")}</td>${bg?`<td class="c" rowspan="${bg.idx.length}" style="${M}">${bg.fi>=0?img(b[bg.fi].img,"Bukti "+(i+1)):""}</td>`:""}</tr>`});
+  h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="4" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(R.untung)}</b></td><td></td><td></td></tr>`;
+  return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
+    ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
+}
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
   if(l.jenis==="kwuB") return lampKwuB(l);
+  if(l.jenis==="kwuD") return lampKwuD(l);
   if(l.jenis==="kwuC"&&((l.baris||[]).length||!Array.isArray(l.bagian)||!l.bagian.length)) return lampKwuC(l);   // tabel persis Excel (bagian) dibaca lewat jalur umum
   const uangK=new Set(["masuk","keluar","total","tf","cash"]);
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
