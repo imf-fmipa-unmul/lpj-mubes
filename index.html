@@ -935,6 +935,14 @@ function lampKwuC(l){
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
+/* laporan KWU format Excel KWU (4.1 HIMAFI, 8 Des): No | Nama Kegiatan | Sumber Dana | Pengeluaran | Keuntungan | Keterangan |
+   Bukti/Nota, lalu baris Jumlah (jumlah Keuntungan). Satu baris = satu kegiatan; No. dan Bukti/Nota satu kotak per nomor
+   (nomor baru dimulai di baris ber-"baru"). Teks disimpan apa adanya (tidak dirapikan, tidak dihitung otomatis). */
+const KOLOM_KWUE_ = [["nama", "Nama Kegiatan"], ["sumber", "Sumber Dana"], ["barang", "Pengeluaran"], ["untung", "Keuntungan"], ["ket", "Keterangan"], ["baru", "Nomor baru"]];
+function rekapKwuE_(baris, ada){
+  baris = baris || [];
+  return {grup: grupKwuC_(baris, ada), untung: baris.reduce((s, b) => s + (nKwu_(b.untung) || 0), 0)};
+}
 /* laporan KWU format Excel bendahara KWU (4.1 HIMAFI, 6 Des): No | Nama Kegiatan | Pemasukan | Pengeluaran | Keuntungan |
    Keterangan | Bukti/Nota, lalu baris Jumlah (tetap paling bawah, jumlah Keuntungan). Satu baris = satu catatan (modal,
    pendapatan kotor, keuntungan, ...). Nama Kegiatan diisi di baris pertama kegiatan (kosong = sama dengan atas) dan digabung ke
@@ -961,11 +969,23 @@ function lampKwuD(l){
   return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
     ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
 }
+/* Lampiran KWU format Excel KWU (4.1 HIMAFI, 8 Des): sama dengan form & Docs */
+function lampKwuE(l){
+  const b=l.baris||[], kr=revOf(l.id), R=rekapKwuE_(b,x=>!!x.img), uang=v=>String(v??"").trim()?rp(v):"", br=v=>String(v??"").replace(/\s+$/,"").split("\n").map(esc).join("<br>"), Y=' style="background:#FFFF00;color:#000"', M=' style="vertical-align:middle"';
+  let h=`<tr>${["No.","Nama Kegiatan","Sumber Dana","Pengeluaran","Keuntungan","Keterangan","Bukti/Nota"].map(k=>`<th${Y}>${k}</th>`).join("")}</tr>`;
+  if(!b.length)h+=`<tr><td colspan="7" class="kosong c">Belum diisi lewat form LPJ.</td></tr>`;
+  R.grup.forEach((g,gi)=>{const n=g.idx.length,f=g.fi>=0?b[g.fi]:null;g.idx.forEach((i,k)=>{const x=b[i];
+    h+=`<tr ${rvAttr("lamp:row:"+i,"Baris "+(i+1)+": "+(x.nama||""))}>${k?"":`<td class="c" rowspan="${n}"${M}>${gi+1}</td>`}<td${M}>${br(x.nama)||"&nbsp;"}</td><td${M}>${br(x.sumber)}</td><td${M}>${br(x.barang)}</td><td class="r"${M}>${uang(x.untung)}</td><td${M}>${br(x.ket)}</td>${k?"":`<td class="c" rowspan="${n}"${M}>${f?imgs(f,"Bukti "+(gi+1)):""}</td>`}</tr>`})});
+  h+=`<tr ${rvAttr("lamp:jumlah","Baris Jumlah")}><td colspan="4" class="c"><b>Jumlah</b></td><td class="r"><b>${rp(R.untung)}</b></td><td colspan="2"></td></tr>`;
+  return `<article class="sheet land"><div ${rvAttr("lamp:cap","Judul lampiran","cap")}><b>Lampiran ${esc(l.kode)}</b> ${esc(l.judul)}</div><div class="tw"><table class="lmp" style="font-size:12px">${h}</table></div>
+    ${kr.length?`<div class="rvlist nts"><h4>Revisi lampiran (${kr.length})</h4>${kr.map(r=>noteHtml(r,true)).join("")}</div>`:""}</article>`;
+}
 function lampSheet(l){
   const kas=l.jenis==="kasA"||l.jenis==="kasB"||l.jenis==="kasC", kol=l.kolom||[], b=l.baris||[];
   if(l.jenis==="kwu") return lampKwu(l);
   if(l.jenis==="kwuB") return lampKwuB(l);
   if(l.jenis==="kwuD") return lampKwuD(l);
+  if(l.jenis==="kwuE") return lampKwuE(l);
   if(l.jenis==="kwuC"&&((l.baris||[]).length||!Array.isArray(l.bagian)||!l.bagian.length)) return lampKwuC(l);   // tabel persis Excel (bagian) dibaca lewat jalur umum
   const uangK=new Set(["masuk","keluar","total","tf","cash"]);
   const nilai=(x,k)=>uangK.has(k)?(String(x[k]??"").trim()?rp(x[k]):""):esc(x[k]??"");
