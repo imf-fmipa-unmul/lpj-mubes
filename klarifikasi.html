@@ -28,7 +28,7 @@ button,input,select,textarea{font-family:inherit;font-size:14px}
 .auto{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .auto.sesuai,.auto.sesuai_sebagian{background:var(--okb);color:var(--ok)}.auto.belum{background:var(--warnb);color:var(--warn)}.auto.manual{background:var(--nob);color:var(--no)}
 .bdgs{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-.cek{list-style:none;margin:0;padding:0}.cek li{padding:2px 0 2px 22px;position:relative}.cek li::before{position:absolute;left:0;font-weight:800}.cek li.ok::before{content:"✓";color:var(--ok)}.cek li.no::before{content:"✗";color:var(--warn)}
+.cek{list-style:none;margin:0;padding:0}.cek li{padding:2px 0 2px 22px;position:relative}.cek li::before{position:absolute;left:0;font-weight:800}.cek li.cy::before{content:"✓";color:var(--ok)}.cek li.cn::before{content:"✗";color:var(--warn)}
 .jw.sg{border-color:var(--sg);background:var(--sgb)}.tg{font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--sg);color:#fff;border-radius:4px;padding:1px 6px}
 .fl.g{background:var(--sgb);color:var(--sg)}
 .btn.sgb{border-color:var(--sg);color:var(--sg)}
@@ -73,6 +73,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);background:var(
 .adm .r{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .kosong{color:var(--muted);text-align:center;padding:30px 0}
 .hak{text-align:center;font-size:12px;color:var(--muted);padding:24px 0}
+@media(max-width:600px){.qh{flex-wrap:wrap}.qm{flex:1 1 calc(100% - 44px)}.bdgs{flex-direction:row;flex-wrap:wrap;margin-left:40px;align-items:center}.akun>span:first-child{flex-basis:100%}}
 @media(max-width:720px){.ring{grid-template-columns:repeat(3,minmax(0,1fr))!important}.qb{padding-left:14px}}
 </style></head><body>
 <header class="band"><div class="wrap">
@@ -125,7 +126,7 @@ function render(){
   $("ring").innerHTML=kat.map(([c,k,l,f])=>`<button type="button" class="kt ${c}" data-st="${k}" aria-pressed="${F.st===k}"><b>${n(f)}</b><span>${l}</span></button>`).join("");
   $("lemBar").innerHTML=[["","Semua"],["IMF","IMF"],["HIMAFI","HIMAFI"],["HMGF","HMGF"]].map(([k,l])=>`<button type="button" class="chip" data-lem="${k}" aria-pressed="${F.lem===k}">${l} <small>(${k?n(q=>q.lem===k):P.length})</small></button>`).join("")
     +`<span style="width:1px;align-self:stretch;background:var(--line);margin:0 4px"></span><span class="msg">Status pengelola:</span>`+["S","P","B"].map(k=>`<button type="button" class="chip" data-st="${k}" aria-pressed="${F.st===k}">${ST[k]} <small>(${n(q=>q.s===k)})</small></button>`).join("");
-  $("akun").innerHTML=SESI?`Masuk sebagai <b>${SESI.lem==="PENGELOLA"?"Pengelola":esc(SESI.lem)}</b>. ${SESI.lem==="PENGELOLA"?"Kamu bisa menjawab, mengubah status ceklis, dan menghapus jawaban.":"Kamu bisa menjawab pertanyaan untuk "+esc(SESI.lem)+"."} <button type="button" class="btn" id="keluar">Keluar</button>`
+  $("akun").innerHTML=SESI?`<span>Masuk sebagai <b>${SESI.lem==="PENGELOLA"?"Pengelola":esc(SESI.lem)}</b>. ${SESI.lem==="PENGELOLA"?"Kamu bisa menjawab, mengubah status ceklis, dan menghapus jawaban.":"Kamu bisa menjawab atau menyanggah pertanyaan untuk "+esc(SESI.lem)+"."}</span> <button type="button" class="btn" id="keluar">Keluar</button>`
     :`<span>Untuk menjawab, masuk dengan sandi lembaga:</span><select id="lgLem"><option value="">Pilih lembaga</option><option>IMF</option><option>HIMAFI</option><option>HMGF</option><option value="PENGELOLA">Pengelola (PIN)</option></select><input type="password" id="lgSandi" placeholder="Sandi / PIN" autocomplete="current-password"><button type="button" class="btn pri" id="lgOk">Masuk</button><span class="msg" id="lgMsg"></span>`;
   const qq=F.q.toLowerCase();
   const J=no=>D.jawaban.filter(j=>j.no===no);
@@ -140,7 +141,7 @@ function render(){
       <div class="bdgs"><span class="auto ${AH(q)}" title="Hasil cek otomatis terhadap isian web saat ini">${{sesuai:"✓ Sesuai",sesuai_sebagian:"✓ Sesuai*",belum:"✗ Belum sesuai",manual:"Dinilai pengelola"}[AH(q)]}</span><span class="bdg ${q.s}" title="Status dari pengelola">${ST[q.s]||q.s}</span></div></div>`;
     if(buka){
       h+=`<div class="qb"><div class="lbl">Seharusnya</div><div>${esc(q.harus)}</div>${q.terkait?`<div class="lbl">Terkait</div><div>${esc(q.terkait)}</div>`:""}
-        <div class="lbl">Cek otomatis (isian web saat ini)</div>${q.cek?`<ul class="cek">${q.cek.poin.map(p=>`<li class="${p.ok?"ok":"no"}">${esc(p.teks)}</li>`).join("")}</ul>${q.cek.manual?`<div class="msg" style="margin-top:3px">* ${esc(q.cek.manual)}</div>`:""}`:`<div class="msg">Pertanyaan ini berupa penjelasan, jadi tidak bisa dicek mesin. Kesesuaiannya dinilai pengelola dari isian dan jawaban.</div>`}
+        <div class="lbl">Cek otomatis (isian web saat ini)</div>${q.cek?`<ul class="cek">${q.cek.poin.map(p=>`<li class="${p.ok?"cy":"cn"}">${esc(p.teks)}</li>`).join("")}</ul>${q.cek.manual?`<div class="msg" style="margin-top:3px">* ${esc(q.cek.manual)}</div>`:""}`:`<div class="msg">Pertanyaan ini berupa penjelasan, jadi tidak bisa dicek mesin. Kesesuaiannya dinilai pengelola dari isian dan jawaban.</div>`}
         <div class="lbl">Catatan pengelola</div><div class="cat">${esc(q.cat||"Belum ada perubahan di web sejak daftar pertanyaan dibuat.")}<div class="msg" style="margin-top:4px">Status ditetapkan ${esc(q.diperbarui)}${q.oleh?" · "+esc(q.oleh):""}</div></div>
         <div class="lbl">Jawaban &amp; sanggahan (${jw.length})</div>${jw.length?jw.map(j=>`<div class="jw ${j.peran==="Pengelola"?"pg":""} ${j.jenis==="Sanggahan"?"sg":""}"><div class="h">${j.jenis==="Sanggahan"?`<span class="tg">SANGGAHAN</span>`:""}<b>${esc(j.nama)}</b><span>${j.peran==="Pengelola"?"Pengelola":esc(j.lem)}</span><span>${esc(j.waktu)}</span>${SESI&&(SESI.lem==="PENGELOLA"||SESI.lem===j.lem)?`<button type="button" class="lnk" data-hapus="${esc(j.id)}">hapus</button>`:""}</div><div class="i">${esc(j.isi)}</div></div>`).join(""):`<div class="msg">Belum ada jawaban.</div>`}
         ${bolehJawab(q)?`<div class="frm"><textarea id="tx${q.no}" placeholder="Tulis jawaban/penjelasan. Bila data sudah benar dan tidak akan diubah, tulis alasannya lalu pilih &quot;Kirim sebagai sanggahan&quot;." maxlength="3000"></textarea><div class="r"><input id="nm${q.no}" placeholder="Nama kamu" maxlength="60" value="${esc(namaSaya())}"><button type="button" class="btn pri" data-kirim="${q.no}">Kirim jawaban</button>${SESI.lem!=="PENGELOLA"?`<button type="button" class="btn sgb" data-kirim="${q.no}" data-jenis="Sanggahan" title="Data sudah benar / tidak akan diubah: jelaskan alasannya">⚑ Kirim sebagai sanggahan</button>`:""}<span class="msg" id="ms${q.no}"></span></div></div>`
