@@ -841,10 +841,13 @@ function naikImf(n){
   n=Object.assign({},n);const ada=k=>String(n[k]??"").trim()!=="",v=k=>Number(String(n[k]??"").replace(/[^\d]/g,""))||0;
   if(!ada("akhir")){const ks=["okt","nov","telat"].filter(ada);if(ks.length)n.akhir=String(ks.reduce((s,k)=>s+v(k),0))}
   const BL=[["apr","April"],["mei","Mei"],["agu","Agustus"],["sep","September"],["akhir","Naik terakhir"]],G=[{i:[0,1],k:"k1"},{i:[2,3],k:"k2"},{i:[4],k:"k3"}];
-  if(!BL.some(([k])=>ada(k))&&!G.some(g=>ada(g.k))&&!ada("belum")&&!n.img1&&!n.img2&&!n.img3)return"";
+  const X=Array.isArray(n.x)?n.x:[];
+  if(!BL.some(([k])=>ada(k))&&!G.some(g=>ada(g.k))&&!ada("belum")&&!n.img1&&!n.img2&&!n.img3&&!X.length)return"";
   const B=' style="background:#9DC3E6;color:#000"';let h=`<tr><th colspan="4"${B}>NAIK IMF</th></tr><tr><th${B}>Bulan</th><th${B}>Jumlah</th><th${B}>Total</th><th${B}>Bukti</th></tr>`,jml=0;
   G.forEach(g=>{const ks=g.i.map(i=>BL[i][0]),t=ks.some(ada)?ks.reduce((s,k)=>s+v(k),0):null;jml+=t||0;
     g.i.forEach((i,j)=>{const[k,lab]=BL[i];h+=`<tr><td>${lab}</td><td class="r">${ada(k)?rp(n[k]):""}</td>${j?"":`<td class="r" rowspan="${g.i.length}" style="vertical-align:middle">${t==null?"":rp(t)}</td><td class="c" rowspan="${g.i.length}" style="vertical-align:middle">${n["img"+(G.indexOf(g)+1)]?img(n["img"+(G.indexOf(g)+1)],"Bukti naik IMF"):""}${esc(n[g.k]||"")}</td>`}</tr>`})});
+  X.forEach(r=>{r=r||{};const s=String(r.v??"").trim(),t=s?(Number(s.replace(/[^\d]/g,""))||0):null;jml+=t||0;
+    h+=`<tr><td>${esc(r.b||"")}</td><td class="r">${t==null?"":rp(t)}</td><td class="r">${t==null?"":rp(t)}</td><td class="c">${r.img?img(r.img,"Bukti naik IMF"):""}${esc(r.k||"")}</td></tr>`});
   const bl=ada("belum")?v("belum"):null;
   h+=`<tr ${rvAttr("lamp:naik","Baris Total Sementara Naik IMF")}><td colspan="2"><b>Total Sementara</b></td><td class="r"><b>${rp(jml)}</b></td><td></td></tr><tr><td colspan="2"><b>Belum Bayar</b></td><td class="r"><b>${bl==null?"":rp(bl)}</b></td><td></td></tr><tr><td colspan="2"><b>Total Kas</b></td><td class="r"><b>${rp(jml+(bl||0))}</b></td><td></td></tr>`;
   return `<div class="tw" style="margin-top:16px"><table class="lmp" style="font-size:12px;min-width:0;width:auto">${h}</table></div>`;
