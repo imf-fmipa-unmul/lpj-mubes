@@ -772,7 +772,7 @@ function lpjSheet(p){
 function keuSheet(p){
   const k=p.keu, b=k.baris||[], n=Math.max(b.length,1), pj=(p.pj&&p.pj[0])||{nama:""};
   // rowspan kolom Bukti/Nota: jumlah item per nota
-  const span={}; b.forEach(x=>{span[x.ni]=(span[x.ni]||0)+1});
+  const span={},totN={}; b.forEach(x=>{span[x.ni]=(span[x.ni]||0)+1;totN[x.ni]=(totN[x.ni]||0)+(Number(x.akhir)||0)});
   let body="";
   for(let r=0;r<n;r++){
     const x=b[r];
@@ -780,7 +780,7 @@ function keuSheet(p){
     if(r===0) tr+=`<td class="c" rowspan="${n}">1</td><td rowspan="${n}">${esc(k.judulKeg)}</td><td rowspan="${n}">${(k.sumberTeks&&k.sumberTeks.length?k.sumberTeks:["-"]).map(s=>`<p>${esc(s)}</p>`).join("")}</td><td class="r" rowspan="${n}">${rp(k.akhir)}</td>`;
     if(!x){tr+=`<td class="kosong">(belum ada item)</td><td></td>`}
     else{
-      const ket=(x.ket||[]).map((l,i,a)=>`<p class="${x.dibulatkan&&/^\*Dibulatkan/.test(l)?"bul":""}">${esc(l)}</p>`).join("");
+      const ket=(x.ket||[]).map((l,i,a)=>`<p class="${x.dibulatkan&&/^\*Dibulatkan/.test(l)?"bul":""}">${esc(l)}</p>`).join("")+(!b[r+1]||b[r+1].ni!==x.ni?`<p><b>Total Nota ${x.ni+1}: ${rp(totN[x.ni])}</b></p>`:"");
       tr+=`<td class="ket">${ket}</td>`;
       if(x.ii===0){const nt=(p.nota||[])[x.ni]||{};tr+=`<td class="nota" rowspan="${span[x.ni]}"><div class="toko">${esc(nt.toko||"")}</div>${nt.img?imgs(nt,"Nota "+(x.ni+1)):img(null,"")}</td>`}
     }
