@@ -1672,6 +1672,9 @@ function admWeb(){
       <label class="asw"><input type="checkbox" id="admPF" ${s.perbaikanForm?"checked":""}> Tutup form isian</label>
       <label class="asw"><input type="checkbox" id="admPW" ${s.perbaikanWeb?"checked":""}> Tutup web LPJ</label>
       <label class="l">Pesan untuk pengguna (opsional)<textarea id="admPP" rows="2" maxlength="300" placeholder="Contoh: Sedang pembaruan, buka lagi pukul 21.00 WITA.">${esc(s.pesanPerbaikan||"")}</textarea></label></div>
+    <div class="asec"><h4>🔒 Tutup isian per BPH</h4><p class="nt2">Centang BPH yang isiannya <b>ditutup</b>. BPH yang dicentang tidak bisa Simpan/Upload proker maupun lampirannya (Sekretaris dan Bendahara ikut lampiran 1 dan 2). Yang tidak dicentang tetap terbuka. Berlaku tanpa menutup seluruh form.</p>
+      <div class="arow"><button type="button" class="tb" data-ax="tutupsemua">Centang semua</button><button type="button" class="tb" data-ax="bukasemua">Kosongkan semua</button></div>
+      ${LEMS.map(l=>`<div class="agrp"><h4>${l}</h4><div class="achk">${(d.bph||[]).filter(b=>b.lem===l).map(b=>`<label><input type="checkbox" data-tutup="${esc(b.k)}" ${(s.tutup||[]).includes(b.k)?"checked":""}> <span>${esc(b.subbab)} ${esc(b.jab)}</span></label>`).join("")}</div></div>`).join("")}</div>
     <div class="asec"><label class="asw"><input type="checkbox" id="admRB" ${s.revisiBuka?"checked":""}> Revisi dibuka</label>
       <p class="nt2">Kalau dimatikan, revisi lama tetap tampil tetapi tidak bisa ditambah atau diubah dari web.</p></div>
     <div class="asec"><label class="l">Pengumuman di web<textarea id="admUm" rows="3" maxlength="600" placeholder="Contoh: Batas revisi LPJ tanggal 5 Desember 2026 pukul 23.59 WITA.">${esc(s.pengumuman)}</textarea></label>
@@ -1726,9 +1729,11 @@ $("adm").addEventListener("click",e=>{
     AD.yakin=null;t.disabled=true;t.textContent="Menghapus…";
     return jsonp({aksi:"adm_hapus",tok:AD.tok,id}).then(r=>{admPakaiRevisi(r.revisi);admRender()}).catch(e=>{admGagal(e);admRender()});
   }
+  if(ax==="tutupsemua"||ax==="bukasemua"){$("admP").querySelectorAll("[data-tutup]").forEach(c=>c.checked=ax==="tutupsemua");return}
   if(ax==="simpan"){
     const kirim={revisiBuka:$("admRB").checked,pengumuman:$("admUm").value,perbaikanForm:$("admPF").checked,perbaikanWeb:$("admPW").checked,pesanPerbaikan:$("admPP").value,
-      sembunyi:[...$("admP").querySelectorAll("[data-tampil]")].filter(c=>!c.checked).map(c=>c.dataset.tampil)};
+      sembunyi:[...$("admP").querySelectorAll("[data-tampil]")].filter(c=>!c.checked).map(c=>c.dataset.tampil),
+      tutup:[...$("admP").querySelectorAll("[data-tutup]")].filter(c=>c.checked).map(c=>c.dataset.tutup)};
     const m=$("admWMsg");t.disabled=true;m.textContent="Menyimpan…";m.className="nt2";
     return jsonp({aksi:"adm_setelan",tok:AD.tok,json:JSON.stringify(kirim)}).then(r=>{AD.set=r.setelan;AD.msg="Tersimpan. Web sudah memakai setelan baru.";m.textContent=AD.msg;t.disabled=false;muat()})
       .catch(e=>{admGagal(e,m);t.disabled=false});
