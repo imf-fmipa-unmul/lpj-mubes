@@ -844,12 +844,13 @@ function naikImf(n){
   const X=Array.isArray(n.x)?n.x:[];
   if(!BL.some(([k])=>ada(k))&&!G.some(g=>ada(g.k))&&!ada("belum")&&!n.img1&&!n.img2&&!n.img3&&!X.length)return"";
   const B=' style="background:#9DC3E6;color:#000"';let h=`<tr><th colspan="4"${B}>NAIK IMF</th></tr><tr><th${B}>Bulan</th><th${B}>Jumlah</th><th${B}>Total</th><th${B}>Bukti</th></tr>`,jml=0;
-  G.forEach(g=>{const ks=g.i.map(i=>BL[i][0]),t=ks.some(ada)?ks.reduce((s,k)=>s+v(k),0):null;jml+=t||0;
-    g.i.forEach((i,j)=>{const[k,lab]=BL[i];h+=`<tr><td>${lab}</td><td class="r">${ada(k)?rp(n[k]):""}</td>${j?"":`<td class="r" rowspan="${g.i.length}" style="vertical-align:middle">${t==null?"":rp(t)}</td><td class="c" rowspan="${g.i.length}" style="vertical-align:middle">${n["img"+(G.indexOf(g)+1)]?img(n["img"+(G.indexOf(g)+1)],"Bukti naik IMF"):""}${esc(n[g.k]||"")}</td>`}</tr>`})});
-  X.forEach(r=>{r=r||{};const s=String(r.v??"").trim(),t=s?(Number(s.replace(/[^\d]/g,""))||0):null;jml+=t||0;
-    h+=`<tr><td>${esc(r.b||"")}</td><td class="r">${t==null?"":rp(t)}</td><td class="r">${t==null?"":rp(t)}</td><td class="c">${r.img?img(r.img,"Bukti naik IMF"):""}${esc(r.k||"")}</td></tr>`});
+  const BN=n.bn||{};let bnj=null;
+  G.forEach(g=>{const ks=g.i.map(i=>BL[i][0]),kn=ks.filter(k=>ada(k)&&!BN[k]),t=kn.length?kn.reduce((s,k)=>s+v(k),0):null;jml+=t||0;ks.filter(k=>ada(k)&&BN[k]).forEach(k=>{bnj=(bnj||0)+v(k)});
+    g.i.forEach((i,j)=>{const[k,lab]=BL[i];h+=`<tr><td>${lab}${ada(k)&&BN[k]?" <i>(belum naik)</i>":""}</td><td class="r">${ada(k)?rp(n[k]):""}</td>${j?"":`<td class="r" rowspan="${g.i.length}" style="vertical-align:middle">${t==null?"":rp(t)}</td><td class="c" rowspan="${g.i.length}" style="vertical-align:middle">${n["img"+(G.indexOf(g)+1)]?img(n["img"+(G.indexOf(g)+1)],"Bukti naik IMF"):""}${esc(n[g.k]||"")}</td>`}</tr>`})});
+  X.forEach(r=>{r=r||{};const s=String(r.v??"").trim(),nl=s?(Number(s.replace(/[^\d]/g,""))||0):null,b=!!r.bn&&nl!=null,t=b?null:nl;jml+=t||0;if(b)bnj=(bnj||0)+nl;
+    h+=`<tr><td>${esc(r.b||"")}${b?" <i>(belum naik)</i>":""}</td><td class="r">${nl==null?"":rp(nl)}</td><td class="r">${t==null?"":rp(t)}</td><td class="c">${r.img?img(r.img,"Bukti naik IMF"):""}${esc(r.k||"")}</td></tr>`});
   const bl=ada("belum")?v("belum"):null;
-  h+=`<tr ${rvAttr("lamp:naik","Baris Total Sementara Naik IMF")}><td colspan="2"><b>Total Sementara</b></td><td class="r"><b>${rp(jml)}</b></td><td></td></tr><tr><td colspan="2"><b>Belum Bayar</b></td><td class="r"><b>${bl==null?"":rp(bl)}</b></td><td></td></tr><tr><td colspan="2"><b>Total Kas</b></td><td class="r"><b>${rp(jml+(bl||0))}</b></td><td></td></tr>`;
+  h+=`<tr ${rvAttr("lamp:naik","Baris Total Sementara Naik IMF")}><td colspan="2"><b>Total Sementara</b></td><td class="r"><b>${rp(jml)}</b></td><td></td></tr>${bnj==null?"":`<tr><td colspan="2"><b>Belum Naik</b></td><td class="r"><b>${rp(bnj)}</b></td><td></td></tr>`}<tr><td colspan="2"><b>Belum Bayar</b></td><td class="r"><b>${bl==null?"":rp(bl)}</b></td><td></td></tr><tr><td colspan="2"><b>Total Kas</b></td><td class="r"><b>${rp(jml+(bnj||0)+(bl||0))}</b></td><td></td></tr>`;
   return `<div class="tw" style="margin-top:16px"><table class="lmp" style="font-size:12px;min-width:0;width:auto">${h}</table></div>`;
 }
 /* sel digabung tabel bagian: gabung = [[baris, kolom, jml baris, jml kolom]], baris 0 = judul kolom.
